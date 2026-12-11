@@ -1,0 +1,8 @@
+{
+  "semgrep": {
+    "wslDistro": "Ubuntu",
+    "executable": "$HOME/.local/bin/semgrep",
+    "ruleset": "p/security-audit",
+    "timeoutSeconds": 300
+  }
+}

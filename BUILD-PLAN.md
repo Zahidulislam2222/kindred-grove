@@ -1,4 +1,73 @@
-# Kindred Grove — 10-Phase Build Plan
+# Kindred Grove — Build Plan
+
+## Baseline conformance review — 2026-12-11
+
+**Revision 4 (same day).** The plan has exactly ten phases and runs in number order: Phases 1 and 2 are done, work resumes at Phase 3 and continues 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 with no jumps. The two work packages that revision 3 briefly listed as extra phases are now inside the ten: the governance baseline is Part A of Phase 3 and the storefront assistant is Part A of Phase 4.
+
+The project was audited against the maintainer's engineering baseline (26 numbered rules covering research, evidence, cost, credentials, deployment parity, security tooling, readiness gates, memory, architecture, AI assistance and project context documents). **Verdict: the project does not fully conform.** Engineering evidence for Phases 1–2 is sound; the gaps are a missing governance/context baseline, missing owner-action planning and one missing product capability (a storefront AI assistant). This revision adds the two work packages above, per-phase baseline additions, a release classification and an owner-action inventory. The audit revision itself changed documentation only. Phase 3 Part A, done the same day, then added local tooling (a pre-commit configuration, a Semgrep gate script, its settings file and a regression test) and private records; no theme code, deployment, spend or client document changed.
+
+**Release classification:** `demo` (review release on a Shopify dev store). Not a pilot and not production. Shopify dev stores are always password protected, cannot process real transactions, cannot be converted to production stores and cannot be transferred to a client ([Shopify dev stores](https://shopify.dev/docs/apps/build/stores/development-stores), rechecked 2026-12-11). Every later phase is planned against that boundary.
+
+**State observed at the start of the 2026-12-11 audit:** working tree clean on the feature branch (it now holds the uncommitted Phase 3 Part A changes); pull request #8 still open with review required at the October head; no issues exist in the repository tracker. **Not rechecked on this date:** live theme parity, browser suite, Theme Check and scanners (last evidence 2026-10-08), so those results are dated evidence rather than current proof.
+
+### Status vocabulary
+
+Every requirement below and in later phase records starts with one of: **Verified**, **Failed**, **Unverified**, **Deferred** (with consequence, owner and timing) or **Not applicable** (with reason). A short qualifier or a dated change (for example "Failed → Verified") may follow; a cell that covers two separate facts gives each its own status. Missing or skipped checks are never counted as passed.
+
+### Conformance matrix
+
+| Ref | Baseline area | Status | Finding | Closed by |
+|---:|---|---|---|---|
+| 1 | Research before implementation | Verified | Official-source platform and legal research is recorded and dated; agent/dev-store facts rechecked 2026-12-11 | Recheck at each phase start |
+| 2 | Platform resource inventories | Not applicable | No AWS, GCP or Azure resources; Shopify themes and DNS rows are inventoried natively before writes | Reassess if Phase 4 adds a hosted service |
+| 3 | Scope and release type | Failed → corrected here | Release type was never classified; assistant, design and tracker requirements were not mapped | This revision; Phase 3 |
+| 4 | Evidence and readiness claims | Verified with limit | Claims are scoped and dated; status lines were two months stale | This revision; refresh at every phase close |
+| 5 | Money warning and stop | Verified | Free/local boundary held; no paid action recorded | Shared rule below; Phase 4 gate |
+| 6 | Client document and PDF lock | Verified | Updated only on explicit request; untouched by this revision | Phase 10 |
+| 8 | Private credential recovery record | Failed → mostly corrected (Phase 3 Part A); owner actions open (private record) | Record exists and is ignored, but has no hosting, database, mail or SSH entries (each needs a value or an explicit not-applicable line) and no stated rotation/revocation procedure; the private local environment file holds legacy names with no template or typed coverage, and retained legacy entries lack a recorded inactive-status check | Phase 3 |
+| 9 | Local-first deployment parity | Unverified since 2026-10-08 | Exact 154-file parity was proven at publication; no drift check since | Before any next remote write; Phase 7 |
+| 11 | Private master dossier | Failed → Verified (Phase 3 Part A) | Present, ignored, ordered, 20 incidents; but the snapshot is a dated log rather than a 30-second summary, and the problem/architecture sections do not hold current requirements and architecture | Phase 3 |
+| 12 | One configuration boundary | Verified with limit | Owners documented and regression-tested in October; legacy environment names (row 8) are outside the boundary | Phase 3; Phase 9 re-audit |
+| 13 | Personal test tooling | Deferred → Verified (Phase 3 Part A) | Personal diagnostic scripts are preserved but live inside the private memory area instead of a dedicated ignored test folder; low risk, no content lost | Phase 3 (move with replacement first) |
+| 14 | Security hooks and supply chain | Failed → pre-commit gate Verified (Phase 3 Part A); license/SBOM open (Phase 8) | Edit-time scan hook and hosted secret/security workflows exist; the repository has no pre-commit configuration or installed hook, and no license/SBOM record | Phase 3 (pre-commit), Phase 8 (inventory) |
+| 15 | Acceptance and release gates | Failed | Criteria, real flows, fresh reviews and a defect log exist; the status vocabulary above was not used and no type or JS/CSS lint gate exists | This revision; Phases 8 and 9 |
+| 16 | Project-local memory | Failed → Verified (Phase 3 Part A) | Memory is ignored and indexed; the assistant's automatic memory is not pointed at the project folder | Phase 3 |
+| 20 | Shared hubs and resource naming | Not applicable | No cloud resources; any Phase 4 service is named `kindred-grove-<purpose>` | Phase 4 |
+| 21 | Study folder | Failed → Verified (Phase 3 Part A) | No ignored `study/` folder with its instructional README | Phase 3 |
+| 22 | Cost, security and applicable law | Deferred | Research register exists and was extended in Phase 3 Part B (2026-12-11): owner decisions recorded, a secure sign-in requirement observed, roles and assistant assessment written. Legal applicability is still undecided and needs real merchant facts. Consequence: no real customer data or commerce may start | Before any commercial launch; owner: maintainer plus a future merchant |
+| 23 | Architecture and operations evidence | Failed → partly corrected here | Objectives, data ownership, critical flows and an applicability register were missing from the architecture; monitoring, restore rehearsal and handover verification are not executed | Architecture revision; Phases 6, 7 and 10 |
+| 24 | Project AI assistant | Failed | No assistant was assessed or built and no owner exception is recorded | Phase 4 |
+| 25 | Six project context documents | Failed → Verified (Phase 3 Part A) | Missing project-root agent rule files, a root `DESIGN.md` and a task tracker; the existing design-system document dates from April, repeats token values and predates the September redesign | Phase 3 |
+| 26 | Front-loaded owner actions | Failed → corrected here | No inventory of owner-only logins, keys and decisions existed | Inventory below; verified at each phase start |
+
+Refs 7, 10, 17, 18 and 19 govern tooling, communication and other projects and have no project deliverable.
+
+### Execution order
+
+Strictly serial, in number order: **1 ✔ → 2 ✔ → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10.** Phase 3 closed on 2026-12-11; the next phase to start is Phase 4, after the owner chooses the assistant path. A phase starts only after the previous phase is closed and reported; no phase is skipped, reordered or left half-finished to begin another. Numbering is unchanged, so historical checkpoints still map.
+
+Inside a phase, parts also run in order. Phase 3 does the governance baseline first because every later phase reads the rule, tracker and memory documents it creates, then the applicability research. Phase 4 delivers the assistant first, after Phase 3 has closed the privacy and provider assessment, then measures performance on the finished storefront. Phase 9 audits everything, including the assistant.
+
+So that a phase never stops in the middle, its owner actions (table below) are collected and verified before the phase starts. An item the owner cannot complete is recorded as blocked up front with its consequence, the affected task is reported Deferred or Unverified, and the rest of the phase still runs to its gate.
+
+### Owner actions to complete before work resumes
+
+Only the owner can do these. They are collected here so no phase stops midway for a login, key or decision. Each is verified read-only before its phase starts; an item the owner cannot complete is recorded as blocked and the phase is routed around it.
+
+| # | Owner action or decision | Needed by | Verification before start | If not done |
+|---:|---|---|---|---|
+| 1 | Decide whether a real merchant exists or this stays a portfolio review release | 3, 4 | **Decided 2026-12-11:** no separate real business exists; the brand is fictional and the store stays a review release. Decision recorded in the private dossier and in the [register](docs/COMPLIANCE-RESEARCH.md#owner-decisions-for-this-release--2026-12-11) | Phase 3 closes as research and recorded decisions; requirements that need real merchant facts stay Deferred launch gates |
+| 2 | Choose the assistant path: native Shopify Inbox agent, custom read-only assistant, or a recorded exception with reason | 4 | Decision record (ADR-010) | Phase 4 Part A is reported blocked; ref 24 stays Failed |
+| 3 | Confirm Shopify admin sign-in and a valid theme access credential | 3, 4, 7 | **Admin sign-in confirmed 2026-12-11** (read-only settings pages read after the owner verified with a passkey). Theme credential: read-only theme list against the intended store before any remote step | No remote verification; local-only work continues |
+| 4 | Pull request #8: provide a reviewer other than the author, or decide the main-branch protection rule (GitHub does not let an author approve their own pull request) | 8, 10 | Native review state read | Source stays on the feature branch |
+| 5 | Confirm repository admin access for required status checks | 8 | Native branch-rule read | Enforcement stays documented, not active |
+| 6 | Name the alert recipient and choose a monitor only after its free entitlement is verified | 6 | Test notification received | Availability stays unmeasured |
+| 7 | Confirm Cloudflare sign-in (existing free zone) — only if the custom assistant path is chosen | 4 | Read-only zone and Workers entitlement read | Custom path blocked; native path unaffected |
+| 8 | Provider key for model inference — only for the custom path; metered and therefore behind the money stop | 4 | One read-only key check, value stored only in the private record | Custom path blocked |
+| 9 | Explicit request before any client document or PDF update | 10 | Request present in the conversation | Documents stay locked |
+| 10 | Complete the account-security action for the store owner account (details in the private record) | 7, 10 | Owner confirms it is done; no code or secret is shown to anyone | Access to the store depends on the platform's own recovery process |
+
+Any action that could cost money stops for an explicit warning that states the amount, what it covers and whether it is one-time or recurring, and waits for a fresh confirmation. A permission dialog is not confirmation.
 
 ## Current publication milestone — 2026-10-08
 
@@ -24,8 +93,8 @@ Phases are complete delivery milestones. Closely coupled configuration, security
 |---:|---|---|
 | 1 | Connected Shopify subdomain and verified service boundary | Reverified DNS, native domain connection and SSL on the published theme |
 | 2 | Functional native storefront | **Published normal storefront** — seven canonical content pages, 56 browser passes and exact 154-file parity; platform/business limits documented |
-| 3 | USA/EU applicability, content and data-governance evidence | **Not started**; earlier research prepared; merchant launch facts unresolved |
-| 4 | Measured performance and media delivery | Budgets and risks documented; measurement pending |
+| 3 | Governance baseline (Part A), then USA/EU applicability, content and data-governance evidence (Part B) | **Closed 2026-12-11 with recorded limits.** Part A Verified (independent review: pass with fixes). Part B Verified as a research and decision record: admin configuration, owner decisions, roles, assistant data assessment and a dated source re-check; independent review and a confirmation review both returned pass with fixes and no blocker; the last small fixes were re-tested, not re-reviewed. Deferred to before any commercial launch (owner: maintainer plus a future merchant): trader identity, published policies, product evidence, legal applicability decisions. Unverified: vendor terms for the reviews app, browser requests before and after a consent choice, several state-law dates and AI-disclosure rules (AI-DISC-01, due before Phase 4 acceptance). Owner actions open: account security (action 10), assistant path (action 2) |
+| 4 | Storefront assistant (Part A), then measured performance and media delivery (Part B) | Not started; budgets and risks documented; assistant path undecided; measurement pending |
 | 5 | Capacity model and scaling design | Local model/harness prepared and tested; not Shopify capacity |
 | 6 | Availability measurement and error-budget tools | 99% target/runbook prepared; measurement implementation pending |
 | 7 | Rehearsed release recovery and power-loss continuity | Checkpoints active; timed recovery rehearsal pending |
@@ -33,7 +102,13 @@ Phases are complete delivery milestones. Closely coupled configuration, security
 | 9 | Independent integrated release audit | Pending stable artifact |
 | 10 | Reviewable release and maintained handoff | Pending prior gates; no automatic live publication |
 
+**Done: Phases 1, 2 and 3. Next: Phase 4.** Phases 3–10 are open and run in number order. Statuses for Phases 1–2 and the preparation notes for 4–8 are the October records; they were reviewed, not re-executed, on 2026-12-11.
+
 ## Rules shared by every phase
+
+- Before nontrivial work, read the project rule files, memory index, tracker and the relevant requirement/architecture/design sections, then verify them against source and tests. Documents orient; they do not prove current behavior. Do not substitute a platform, framework, pattern or visual style without a recorded, owner-agreed decision.
+- Verify the phase's owner actions (table above) before starting. Report every requirement with the status vocabulary. Stop for the money warning before any chargeable step.
+- Update the tracker as tasks start, finish or block; update memory at milestones and handoffs; update the dossier before deriving public facts.
 
 - Write acceptance criteria before implementation. Assign nonoverlapping file ownership; coordinate shared layout/config changes. Parallel work stays inside a delivery milestone where possible. Do not run a release gate against files another agent is actively rewriting; freeze the reviewed artifact first.
 - Preserve existing user changes. Before deployment: native theme inventory → remote snapshot → drift comparison/reconciliation → local gates → independent review → target-role check → reviewed upload → pull/hash parity → real behavior verification. Never infer publication from a theme name.
@@ -88,11 +163,47 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 
 **Gate results:** Theme Check 0 errors/2 existing orphan-snippet warnings; JavaScript syntax passed; Gitleaks, Semgrep and installed edit-hook checks passed in recorded source scopes. No standalone type-check, JS/CSS lint or bundler-build scripts are present; Bandit is not applicable to the shipping JS/CSS/Liquid files. These missing/inapplicable gates are not counted as passes.
 
-**Limits retained:** five skips cover a single-variant product, absent canonical Quiz/Wholesale pages, no blog article and a Shopify-hosted account redirect. Alternate-template checks do not create those resources; Quiz used an explicit feature override after native Accept. Native banner configuration covers all 299 region entries, but Network Intelligence remains enabled and app/platform processing is outside theme proof. Full manual accessibility, legal applicability, continuous uptime and platform capacity are not established by this phase.
+**Limits retained:** five skips cover a single-variant product, absent canonical Quiz/Wholesale pages, no blog article and a Shopify-hosted account redirect. Alternate-template checks do not create those resources; Quiz used an explicit feature override after native Accept. Native banner configuration covered all 299 region entries on 2026-09-24 (the admin showed 237 regions on 2026-12-11; the difference is unexplained), but Network Intelligence remains enabled and app/platform processing is outside theme proof. Full manual accessibility, legal applicability, continuous uptime and platform capacity are not established by this phase.
 
 **Root gate / stop:** accepted for development, with the boundaries above. Subsequent authorization covers publishing reviewed code and comprehensive current/future documentation, followed by updating the existing client Google Doc/PDF. Later engineering milestones remain gated; documentation preparation does not mark their implementation complete. The redesign remains unpublished. No order, paid service, commit or repository push occurred in this phase closure.
 
-## Phase 3 — USA/EU applicability and governance evidence
+## Phase 3 — Governance baseline and USA/EU applicability evidence
+
+Phase 3 has two parts done in order inside the same phase. Part A creates the rule, design, tracker, study and security-hook files every later phase reads. Part B is the original applicability research. The phase closes only when both parts are reported.
+
+### Part A — Governance and project-context baseline (do first)
+
+**Outcome:** any developer or agent can start a session from short, current documents and the repository enforces the same checks locally that it claims in review.
+
+**Scope boundary:** local files and private records only. No theme behavior change, remote write, publication or spend. Private files are confirmed ignored before anything sensitive is written to them.
+
+**Deliverables:**
+
+| # | Deliverable | Closes ref |
+|---:|---|---:|
+| 1 | Project-root `CLAUDE.md` and `AGENTS.md`, consistent with each other: commands, conventions, protected areas (client document folder, credentials, retired Worker), local gates; baseline rules referenced by number, not copied | 25 |
+| 2 | Root `DESIGN.md` explaining colour, type, spacing and component-state usage and pointing to the token source in `assets/theme.css` and theme settings without repeating values; the April design-system document is reconciled with the September redesign or marked superseded | 25 |
+| 3 | Ignored root `TASKS.md` tracker seeded from the delivery tracker, with status, owner and acceptance/evidence per task (the repository tracker has no issues) | 25 |
+| 4 | Ignored `study/` containing only an instructional `README.md` | 21 |
+| 5 | Private dossier restructured: a 30-second snapshot; requirements (users, journeys, features, non-goals, constraints, acceptance) in the problem section; current stack/versions, layout, data ownership and flows in the architecture section; dated history preserved, incident log untouched | 11, 25 |
+| 6 | Pre-commit configuration from the maintainer's template, installed and proven by a blocked test commit containing a fake secret pattern | 14 |
+| 7 | Assistant automatic memory pointed at the project `memory/` folder; memory index reduced to one line and link per file | 16 |
+| 8 | Private credential record completed: every baseline section holds a value, an explicit not-applicable line or a not-yet-configured instruction; rotation, revocation and compromise-recovery procedure written; each legacy credential confirmed inactive or scheduled for revocation | 8 |
+| 9 | Legacy names in the private local environment file removed or labelled legacy, so every live variable has template and typed coverage | 8, 12 |
+| 10 | Personal diagnostic scripts moved from the memory area to a descriptive ignored folder, replacement created first, nothing deleted, checkpoint references updated | 13 |
+
+**Acceptance:**
+
+1. `git check-ignore` confirms `study/`, `TASKS.md`, `manual-tests/`, the credential record, dossier and memory are ignored and untracked.
+2. A fresh-context reviewer can state the test command, the deployment order and two protected areas after reading only the two rule files.
+3. `DESIGN.md` contains no literal token values; a search finds each documented token in the token source.
+4. The pre-commit hook blocks a staged fake secret and passes a clean commit; no check is suppressed or excluded to make it pass.
+5. Public-document, configuration and security regressions pass; no private path or value enters a tracked file.
+6. Every item above is reported Verified, Failed, Unverified, Deferred or Not applicable with evidence.
+
+**Part A gate:** fresh-context review of the documentation diff against these criteria; secret/path audit of the staged tree before any commit.
+
+### Part B — USA/EU applicability and governance evidence
 
 **Outcome:** a client-reviewable record linking actual development storefront controls and commercial launch prerequisites to applicable official sources.
 
@@ -104,7 +215,49 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 
 **Root gate:** verify the matrix against Phase 2's actual requests/storage/content and native markets. Current markets are US and Canada; EU commercial rollout is not established. Legal/tax interpretation requiring professional review stays a dependency, not a paid service commissioned by this plan.
 
-## Phase 4 — Measured performance and media delivery
+**Baseline additions (2026-12-11):** record controller/processor roles and the merchant decision (owner action 1). Add the assistant's data assessment as an input to Phase 4: message categories, minimization, provider retention/training settings, regions, subprocessors, required agreements and any applicable AI-transparency duty. Record admin account MFA and recovery evidence without exposing values. Read the native Inbox agent's eligibility for this store in the admin (read-only) and put the result in front of the owner, so owner decision 2 is made before Phase 4 starts and Phase 4 does not stop midway. No real visitor data reaches any provider before this assessment is Verified.
+
+## Phase 4 — Storefront assistant, measured performance and media delivery
+
+Phase 4 has two parts done in order inside the same phase. Part A delivers the storefront assistant (or the owner's recorded exception). Part B then measures performance on the finished storefront, so the measurement includes whatever Part A shipped.
+
+### Part A — Storefront AI assistant (do first)
+
+**Outcome:** shoppers get a useful, project-specific assistant for this pantry storefront, or the owner's explicit exception is recorded with its reason. A chat bubble alone does not meet the requirement.
+
+**Status:** not started. Needs owner decision 2 at the start of this phase and the closed Phase 3 privacy/provider assessment. Design is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#planned-storefront-assistant).
+
+**Workflows assessed:**
+
+| Audience | Supported tasks | Decision |
+|---|---|---|
+| Public visitor | Find products by need or ingredient, explain product facts already on the product record, answer shipping/returns/FAQ questions from the seven native pages, guide navigation and the pantry quiz, troubleshoot cart or consent controls | In scope for the first release |
+| Signed-in customer | Order status and account help | Deferred: needs customer-account authorization that this dev store's review release does not exercise; consequence: visitors are sent to the native account pages |
+| Staff / admin | Catalog and content operations | Not applicable: the merchant works in Shopify admin; no project admin surface exists |
+
+**Prohibited behavior:** no invented facts, prices, stock, certifications, health or allergen advice beyond the product record, policies or completed actions; no claims of live staff or response times; no write-side tools in the first release (no cart mutation, checkout, order, refund, account or message sending). Adding to cart stays a shopper's own click on the native product form.
+
+**Path decision (owner action 2), in recommended order:**
+
+1. **Native Shopify Inbox agent.** No custom service and no project-held provider key. Its eligibility on this dev store is Unverified and must be read in the store admin first. Read on 2026-12-11: not installed; as documented it conflicts with four recorded boundaries (see the [assistant data assessment](docs/COMPLIANCE-RESEARCH.md#assistant-data-assessment-input-to-phase-4)).
+2. **Custom read-only assistant.** Theme Web Component, one server-side endpoint that holds the provider key, approved knowledge from the maintained page content, and live product facts through Shopify's Storefront Catalog MCP endpoint ([Storefront Catalog MCP](https://shopify.dev/docs/agents/catalog/storefront-catalog)). The earlier Storefront MCP catalog and cart tools were removed by Shopify ([migration note](https://shopify.dev/docs/apps/build/storefront-mcp)). This path needs ADR-010, the [future integration admission criteria](docs/BACKEND.md#future-integration-admission-criteria), verified free entitlements and the money stop, because inference is metered. Whether the catalog endpoint answers behind the dev-store password is Unverified.
+3. **Recorded exception.** The owner declines the assistant for this review release; the reason and review trigger are recorded and ref 24 becomes Deferred, not Verified.
+
+**Deliverables (paths 1–2):** scope and prohibited-behavior statement; knowledge-source list with owner, refresh and removal of obsolete content; AI disclosure at first interaction; real escalation path to the native Contact page; centrally owned prompts, provider/model choice and limits (request, context and output size, per-visitor quota, tool steps, retries, timeout, spending cap); a merchant-editable disable switch; privacy-preserving usage and error records; versioned prompt/knowledge releases with rollback; held-out evaluation set.
+
+**Acceptance (thresholds are fixed and recorded before the first evaluation run, never after):**
+
+1. Held-out task evaluation covers answer and source correctness, product retrieval, appropriate refusals, escalation, latency and cost per conversation; every threshold met or the release is blocked.
+2. Adversarial tests pass: prompt injection through product and page content, poisoned knowledge, requests for other shoppers' data, unsafe output rendering, oversized input and quota exhaustion.
+3. Unknown, stale, conflicting and ambiguous questions get an honest "not known" answer with a useful fallback; retrieved text and tool output never grant permissions.
+4. Model output is validated and escaped before rendering; the provider key never reaches the browser; the endpoint enforces origin, rate and size limits server-side.
+5. Keyboard, focus, screen-reader announcement of streamed and status messages, mobile layout, stop-generation and restart-conversation work; navigation, search, cart and the Contact page stay usable when the assistant fails or is disabled.
+6. Conversation data follows the Phase 3 decision: retention, deletion, no cross-visitor mixing, no silent persistence; consent handling matches the native privacy controls.
+7. Local gates, real-flow browser checks, fresh-context review, deployment drift/parity and the money stop are all recorded; affected evaluations rerun after any model, prompt, tool or knowledge change.
+
+**Part A gate:** evaluation report, reviewer verdict and measured scope and limits. Synthetic evaluation is not customer traffic, and no guarantee of correctness, safety or resolution is made.
+
+### Part B — Measured performance and media delivery
 
 **Outcome:** reproducible desktop/mobile measurements and justified optimizations that preserve the experience.
 
@@ -128,6 +281,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 
 **Root gate / prepared evidence:** local harness completed 1,000 requests with zero errors; focused tests passed, including overflow rejection after review. Validate final code independently. This is prepared local evidence, not a Shopify load test or closed capacity milestone.
 
+**Baseline additions (2026-12-11):** the two loopback harness tests (bounded synthetic run; failure and timeout accounting) were intermittent on this date: three full-suite runs gave 100, 101 and 101 of 102, and the capacity file alone passed two of three runs. The harness uses a short per-request timeout that is sensitive to machine load. Status: Failed as a reliable gate. Stabilize the tests without weakening their assertions before this suite is counted as passing again, and record the cause in the defect log.
+
 ## Phase 6 — Availability measurement and error budgets
 
 **Outcome:** a usable definition and calculation of the proposed 99% availability objective.
@@ -139,6 +294,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 **Acceptance:** password/error/challenge pages do not count as successful shopping; dependency failures stay in the end-to-end result; missing observations are unknown. Continuous-time 99% over 30 days permits 432 minutes unavailable, distinct from a request-count budget. Local laptop checks do not establish continuous availability. No paid monitor or real customer purchase.
 
 **Root gate:** exercise success/failure/missing-data cases and report actual coverage. Proposed SLO remains separate from an SLA and observed uptime.
+
+**Baseline additions (2026-12-11):** prove alert delivery end to end with a received test notification and a triage walk-through (owner action 6). Define the error-budget response, for example pausing risky releases when the budget is spent. Keep probe frequency, timeouts and thresholds in one configuration owner. If Phase 4 ships, add assistant indicators: answer latency, tool errors, unsupported-answer rate and usage against the approved cap.
 
 ## Phase 7 — Rehearsed recovery and interruption continuity
 
@@ -152,6 +309,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 
 **Root gate:** inspect a timed preview rehearsal and next-agent recovery record. Existing checkpoints are active, but the timed rehearsal remains pending.
 
+**Baseline additions (2026-12-11):** start with a fresh drift check of the published theme against the October manifest, because parity is Unverified since publication. Add a handover test: a developer or fresh-context reviewer who did not write the code follows the setup instructions and explains the cart-write flow; record what they could not do.
+
 ## Phase 8 — Reproducible CI and reviewed-artifact delivery
 
 **Outcome:** GitHub readers can see a reproducible free validation/release path with explicit trust boundaries.
@@ -163,6 +322,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 **Acceptance:** missing configuration fails clearly; untrusted preview output cannot redirect password submission; no automatic live writes; reviewed artifact cannot change after checks; remote drift or hash mismatch blocks release. Hosted workflow execution and branch enforcement are verified separately from local YAML. Check free public-repository eligibility and artifact limits before activation.
 
 **Root gate:** current local action pins and tool versions were verified against official sources, and PR8/source078aae7 passed hosted security/configuration and Liquid checks. Main requires one approving review but has no required-status contexts; no protection settings were changed. Release workflows remain fail-closed until delivery automation is complete and tested. [GitHub Actions billing boundaries](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+**Baseline additions (2026-12-11):** decide and record the missing gates instead of only reporting them absent: a JavaScript/CSS lint gate and a type-check gate for the checked JavaScript (adopt with a stated need, or mark Not applicable with reason). Add a dependency license review and a software inventory (SBOM) for the locked development dependencies, and record justified exceptions. Verify that the local pre-commit gate from Phase 3 and the hosted checks scan the same scopes. Resolve owner actions 4 and 5 before claiming branch enforcement.
 
 ## Phase 9 — Independent integrated release audit
 
@@ -176,6 +337,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 
 **Root gate:** reviewer verdict, criteria met/total, real flows exercised, each gate's result and unresolved risks. No broad production-readiness statement without this evidence.
 
+**Baseline additions (2026-12-11):** rerun this conformance matrix and report every row with the status vocabulary; Deferred rows need consequence, owner and timing, and release blockers are named. Re-audit configuration and secrets after Phases 3 and 4. If the assistant shipped, include its evaluation results and adversarial tests in the audit scope. Append any escaped defect to the defect log with the gate that missed it.
+
 ## Phase 10 — Reviewable release and maintained handoff
 
 **Outcome:** the user has a concrete reviewed result, accurate GitHub-facing docs and a reliable continuation record.
@@ -187,6 +350,8 @@ These tasks share layout, settings and browser behavior, so they merge into one 
 **Acceptance:** documentation matches the exact candidate, links work, no private material leaks, and every capacity/compliance/uptime statement has its proper evidence level. The development candidate is usable and its source parity proven. Any live publication is a distinct concrete release decision; no unfinished redesign is silently published.
 
 **Root gate:** report what is verified, what is not and why. If publication requires user approval, all authorized preparation must already be complete and reviewable before asking.
+
+**Baseline additions (2026-12-11):** the handoff includes the six context documents from Phase 3 in a current state, the refreshed study README, the assistant's operator/knowledge-owner record if Phase 4 shipped, and a retirement note covering retained data, credentials, DNS and any charges. Client document and PDF updates need owner action 9.
 
 ## Mapping from the earlier topic-based plan
 
@@ -203,4 +368,4 @@ Historical private checkpoints retain their original phase numbers. This mapping
 | 3/10 CI and release tooling | 8 |
 | 10 Full verification/handoff | 9 and 10 |
 
-The plan still has exactly ten phases and retains subdomain-first execution. Parallelism is inside complete deliveries; shared acceptance gates make progress easier to assess. See each phase's current evidence rather than interpreting prepared code as a completed milestone.
+The plan has exactly ten phases, keeps their numbers and subdomain-first history, and runs them in number order. Revision 4 placed the governance baseline inside Phase 3 and the storefront assistant inside Phase 4 instead of adding phases. Parallelism is inside complete deliveries; shared acceptance gates make progress easier to assess. See each phase's current evidence rather than interpreting prepared code as a completed milestone.

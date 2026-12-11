@@ -53,7 +53,7 @@ jobs:
           SEMGREP_VERSION: ${{ steps.toolchain.outputs.semgrep }}
         run: >-
           pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan
-          --error --config p/security-audit --metrics=off
+          --error --disable-nosem --config p/security-audit --metrics=off
           --disable-version-check assets scripts
 
       - name: Run offline regression tests

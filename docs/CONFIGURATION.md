@@ -20,6 +20,7 @@ Updated 2026-10-08. The published normal storefront adds native page ownership. 
 | Browser test inputs | `scripts/config/test-config.cjs` | Validates environment inputs for Playwright and password fixtures |
 | Browser test timeouts/retries/workers | `scripts/config/test-defaults.json` | No duplicated defaults in runner/fixtures |
 | Tool versions and Gitleaks archive checksum | `scripts/config/toolchain.json` | CI toolchain helper; action revisions remain pinned at their workflow use sites |
+| Local pre-commit Semgrep gate: WSL distribution, executable, ruleset and time limit | `scripts/config/precommit.json` | `scripts/ci/run-local-semgrep.cjs`; the gate blocks the commit whenever Semgrep cannot run |
 | Capacity assumptions and loopback harness limits | `scripts/capacity/scenarios.json` | Model and local-only synthetic harness; no external target support |
 | Preserved legacy catalog | Maintained historical catalog JSON under `scripts/data/` | Offline validator only; source content is unverified and is not an active seed catalog |
 | CI credentials and target IDs | GitHub secrets/environment inputs | Workflow preflight and target validation; never values in source |
