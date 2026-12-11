@@ -1,5 +1,7 @@
 # Kindred Grove — Design System
 
+> **Status (2026-12-11): historical record.** This document was generated in April 2026. The palette values it lists were compared with `assets/theme.css` on 2026-12-11 and still match, but it does not cover the Grove layer added in September (`assets/grove.css`), which adds its own tokens and overrides some semantic colours. The current usage guide is the root [DESIGN.md](../../DESIGN.md); the token source files are the only owner of values. Do not update values here.
+
 > **Generated:** 2026-04-19 by Claude Code directly from `docs/BRAND-BRIEF.md`.
 > No Figma. No Claude Design GUI. This is the AI workflow differentiator — design systems can be generated in-code when the brand brief is disciplined enough.
 

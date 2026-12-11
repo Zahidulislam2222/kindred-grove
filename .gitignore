@@ -71,5 +71,10 @@ PROJECT-DOSSIER.md
 memory/
 .playwright-mcp/
 
+# Private learning notes, task tracker and personal diagnostic scripts
+study/
+TASKS.md
+manual-tests/
+
 # Client-facing document exports are maintained separately from public source.
 my-project-view/

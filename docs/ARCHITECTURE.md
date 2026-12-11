@@ -1,5 +1,19 @@
 # Storefront architecture
 
+Reviewed 2026-12-11 (revision 4; phase references follow the ten-phase serial build plan). This revision adds the release classification, quality objectives, data ownership, critical flows, a capability applicability register, decision triggers and the planned assistant design. It describes no new shipped behavior: the published theme is the October artifact, and its live parity has not been rechecked since 2026-10-08. Statuses use Verified, Failed, Unverified, Deferred and Not applicable as defined in the [build plan](../BUILD-PLAN.md#status-vocabulary).
+
+## Release classification and constraints
+
+| Item | Value |
+|---|---|
+| Release type | `demo`: a review release on a Shopify dev store. Not a pilot, not production |
+| Platform limits | Always password protected; no real transactions; cannot become a production store or be transferred to a client ([Shopify dev stores](https://shopify.dev/docs/apps/build/stores/development-stores)) |
+| Users | Reviewers with the shared storefront password; the maintainer as operator. No real customers are expected and the store cannot take real orders; this is not a measured count, because the native forms are enabled |
+| Critical journeys | Browse and search → product → cart add/change/remove → checkout navigation (no order); consent accept/decline/withdraw; pantry quiz; contact and wholesale forms |
+| Business invariants | Prices, stock and product facts come only from Shopify records; a cart write is never retried automatically; optional storage and processing stay off until consent; no secret reaches the browser; nothing is published without drift and parity checks |
+| Cost boundary | Free and local tools and existing verified entitlements; any chargeable step stops for an explicit warning and confirmation |
+| Stack | Shopify Liquid with Theme Blocks, CSS custom-property tokens, vanilla Web Components without a bundler, Shopify CLI, Playwright and Node test runner, GitHub Actions; tool versions are pinned in `scripts/config/toolchain.json` |
+
 ## Current storefront composition — 2026-10-08
 
 The connected domain reaches Shopify’s required visitor-password page. After entering the separately shared storefront password, visitors see the published reviewed storefront. Seven native Shopify Pages supply Our Story, Recipes, FAQ, Contact, Shipping & Returns, Find Your Pantry and Wholesale. Maintained content lives in `content/storefront-pages.json`; writes update native resources after local review. Global native page pickers drive shared header/footer URLs and active-link semantics.
@@ -24,6 +38,130 @@ flowchart LR
 ```
 
 Shopify owns hosted rendering, catalog, inventory, cart and checkout services. Theme code controls presentation and browser enhancements, not Shopify's infrastructure capacity, payment authorization, order durability or service SLA. No custom Admin API is used for each visitor. The former wholesale draft-order Worker is retired locally and returns 410 without side effects; no remote undeployment is claimed. [ADR-009](adr/009-retire-wholesale-admin-proxy.md).
+
+## Deployment and trust boundaries
+
+```mermaid
+flowchart TB
+  subgraph Browser[Visitor browser - untrusted]
+    WC[Web Components and client config]
+    ST[Consent-gated local storage]
+  end
+  subgraph Shopify[Shopify platform - not operated by this project]
+    PW[Dev-store password gate]
+    LQ[Liquid rendering and CDN assets]
+    AJ[Ajax cart]
+    CP[Customer Privacy API]
+    CK[Hosted checkout and accounts]
+    AD[Admin: catalog, Pages, settings, themes]
+  end
+  subgraph DNS[Cloudflare free zone]
+    CN[One DNS-only CNAME]
+  end
+  subgraph Dev[Maintainer workstation and GitHub]
+    SRC[Reviewed source and manifests]
+    CI[Hosted checks - no deploy credentials on pull requests]
+    CLI[Shopify CLI with theme credential]
+  end
+  CN --> PW --> LQ --> WC
+  WC --> AJ --> CK
+  WC --> CP
+  WC --> ST
+  SRC --> CI
+  SRC --> CLI --> AD --> LQ
+```
+
+Three identities cross these boundaries: an anonymous visitor session (Shopify cookie, cart token), the merchant/maintainer admin sign-in, and the theme deployment credential held only in the private environment and CI secrets. No project-operated server, database, cache or queue exists. A failure of Shopify, Cloudflare DNS or GitHub is a separate failure domain; only the theme artifact is recoverable by this project.
+
+## Data ownership and consistency
+
+| Data | Source of truth | Owner | Theme access | Consistency and staleness |
+|---|---|---|---|---|
+| Catalog, price, inventory | Shopify product records | Merchant | Read through Liquid and same-origin routes | Rendered at request time; cached HTML may trail admin edits; the theme never stores its own copy of price or stock |
+| Cart | Shopify session cart | Shopify | Serialized reads and writes through the Ajax cart | Platform state wins; after an uncertain write the theme reads the cart before allowing another intent |
+| Orders, payments, customers | Shopify and merchant providers | Merchant | None (hosted surfaces) | Outside theme recovery objectives |
+| Editorial pages | `content/storefront-pages.json`, synchronized to native Pages | Maintainer | Liquid render | Local file is authoritative; drift is detected by browser readback, not automatically |
+| Theme settings and copy | Shopify settings, section/block settings, locales | Merchant and maintainer | Liquid render | Snapshot before every release |
+| Consent state | Shopify Customer Privacy API | Visitor through Shopify | Read through the privacy adapter | Fail closed when missing or invalid |
+| Recently viewed, feature assignment | Browser storage under owned keys | Visitor device | Read/write only with matching consent | Cleared on withdrawal; never sent to a server |
+| Quiz answers | Component memory | Visitor session | In-page only | Discarded on reload by design |
+| Secrets and deployment targets | Private environment, CI secrets, private recovery record | Maintainer | Never in theme output | Not applicable |
+
+There is one transaction boundary the theme can affect: a single cart mutation. Everything after checkout navigation is Shopify's. No derived index or cache is treated as a source of truth.
+
+## Critical flows
+
+Cart write, including the uncertain outcome:
+
+```mermaid
+sequenceDiagram
+  participant U as Shopper
+  participant C as Cart coordinator
+  participant S as Shopify Ajax cart
+  U->>C: Add or change item
+  C->>C: Queue behind any in-flight write
+  C->>S: One same-origin write, bounded by the configured timeout
+  alt Confirmed
+    S-->>C: Cart state
+    C-->>U: Updated drawer and count
+  else Rejected by platform
+    S-->>C: Validation error
+    C-->>U: Actual error, previous state kept
+  else Timeout or transport failure
+    C->>S: Read cart (no retry of the write)
+    S-->>C: Authoritative state
+    C-->>U: Reconciled state or an honest unknown-outcome message
+  end
+```
+
+Consent-gated optional processing:
+
+```mermaid
+flowchart LR
+  A[Page load] --> B{Privacy API available and valid?}
+  B -- No --> D[Deny optional purposes]
+  B -- Yes --> C{Visitor consent and platform permission for this purpose?}
+  C -- No --> D
+  C -- Yes --> E[Enable that purpose only]
+  G[GPC or DNT signal] --> D
+  W[Withdrawal] --> F[Remove owned storage keys] --> D
+```
+
+Release: inspect native theme role → snapshot remote → reconcile drift locally → freeze and review the artifact → upload reviewed files to the unpublished target → pull and compare hashes → exercise real flows → separate publication decision. See [RELEASE.md](RELEASE.md).
+
+## Quality objectives
+
+All objectives are proposals until an owner accepts them and measurement exists. None is observed performance.
+
+| Objective | Target | Status | Owner / closing phase |
+|---|---|---|---|
+| Availability per path (browsing, cart, checkout navigation) | 99% good events over a rolling 30 days; 432 minutes continuous-time allowance | Unverified: no continuous monitor | Maintainer; Phase 6 |
+| Latency indicator | Threshold set from the Phase 4 baseline, kept separate from availability | Unverified | Maintainer; Phases 4 and 6 |
+| Theme recovery time (RTO) | 30 minutes or less | Unverified: not rehearsed | Maintainer; Phase 7 |
+| Theme recovery point (RPO) | Last reviewed deployed artifact | Verified for the October release by manifest and parity; Unverified since | Maintainer; Phase 7 |
+| Catalog, order and customer recovery | Platform and merchant process | Not applicable to the theme | Merchant |
+| Performance budgets | Recorded in [PERFORMANCE.md](PERFORMANCE.md) | Unverified: measurement pending | Maintainer; Phase 4 |
+| Accessibility | WCAG 2.2 AA | Automated and selected manual checks Verified; assistive-technology review Unverified | Maintainer; Phase 9 |
+| Error-budget response | Pause risky releases while the budget is exhausted | Deferred until measurement exists; consequence: no budget-based release control | Maintainer; Phase 6 |
+
+Request time, size and retry limits have one owner each in [CONFIGURATION.md](CONFIGURATION.md): reads are bounded and cancellable, writes have no automatic retry at any layer, and there is no server-side fan-out to multiply retries. Workload assumptions and headroom are in [SCALABILITY.md](SCALABILITY.md); user counts alone are not capacity evidence.
+
+## Capability applicability register
+
+| Capability | Decision | Reason and review trigger |
+|---|---|---|
+| Project database, schema migrations, pooling, replicas | Not applicable | Shopify owns all durable commerce data. Trigger: any custom service that stores data |
+| Redis or other cache | Not applicable | No project server; Shopify and its CDN cache rendering. Trigger: a custom service with a measured repeated read |
+| Queues, events, outbox, webhooks | Not applicable | No asynchronous project work. Trigger: webhook or background processing, under the [admission criteria](BACKEND.md#future-integration-admission-criteria) |
+| Kubernetes, containers | Not applicable | Nothing to orchestrate |
+| Microservices | Not applicable | One theme artifact; no independently deployable service |
+| Infrastructure as code | Not applicable today | One hand-managed DNS record with before/after inventory. Trigger: the first provisioned resource (for example a Phase 4 assistant endpoint), which is then defined in code with pinned versions and protected state |
+| CDN and public caching | Platform-managed | Theme controls asset weight and cacheable markup only |
+| Compatibility of contracts | Applicable | Theme settings, section/block schemas, locale keys and the client-config payload are the contracts; changes stay backward compatible with saved merchant settings or ship with a migration note |
+| Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
+| Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
+| Handover verification | Unverified | Fresh-context setup and flow explanation planned in Phases 7 and 10 |
+| AI assistant | Failed today | None assessed or built before this revision; see the planned design below and Phase 4, Part A |
 
 ## Source organization
 
@@ -82,6 +220,68 @@ Deployment order: inspect native theme role → retain remote snapshot → recon
 
 [OPERATIONS.md](OPERATIONS.md) defines the proposed 99% rolling availability objective, separate browsing/cart/checkout indicators, missing-observation coverage, incident response and recovery rehearsal. No continuous observed uptime or million-user capacity is claimed.
 
+## Planned storefront assistant
+
+Status: **planned, not implemented, path undecided.** Nothing in this section is shipped. The owner chooses the path; this document records the options and the boundaries any path must respect. Delivery, acceptance and evaluation are Phase 4, Part A of the [build plan](../BUILD-PLAN.md).
+
+Scope for a first release: help public visitors find products, understand product facts already on the product record, get shipping/returns/FAQ answers from the seven native pages, navigate and use the pantry quiz. Signed-in order help is Deferred and staff/admin assistance is Not applicable, with reasons in the build plan.
+
+| Path | Composition | Trade-offs |
+|---|---|---|
+| A. Native Shopify Inbox agent | Shopify-operated chat on the online store; no project service, no project-held provider key | Simplest and keeps the Shopify-first architecture; eligibility on this dev store is Unverified; prompts, evaluation hooks and limits are controlled by the platform, so project-specific evaluation is narrower |
+| B. Custom read-only assistant | Theme Web Component → one project endpoint holding the provider key → model provider; approved knowledge from `content/storefront-pages.json`; live product facts from Shopify's [Storefront Catalog MCP](https://shopify.dev/docs/agents/catalog/storefront-catalog) | Full control and a complete evaluation story; ends the "no custom service" position, adds an operator, metered inference cost, privacy obligations and a new failure domain; behavior of the catalog endpoint behind the dev-store password is Unverified |
+| C. Recorded exception | No assistant for this review release | No new risk or cost; the requirement stays Deferred with a review trigger |
+
+Recommendation: evaluate A first; choose B only if A is unavailable or cannot meet the scope. The Phase 3 [assistant data assessment](COMPLIANCE-RESEARCH.md#assistant-data-assessment-input-to-phase-4) of 2026-12-11 found that A, as Shopify documents it, conflicts with four boundaries below (cart writes, order lookup, knowledge sources and deletion), so choosing A now also means the owner accepting those conflicts in the decision record. Shopify removed the earlier Storefront MCP catalog and cart tools, so B must build on the catalog endpoint above, not on the retired one ([migration note](https://shopify.dev/docs/apps/build/storefront-mcp)).
+
+Path B data flow and trust boundaries:
+
+```mermaid
+flowchart LR
+  V[Visitor browser] -->|message, same-origin widget| W[Assistant Web Component]
+  W -->|size and rate limited request| E[Project endpoint: kindred-grove-assistant]
+  E -->|approved excerpts only| K[Versioned page knowledge]
+  E -->|read-only catalog tools| M[Shopify Storefront Catalog MCP]
+  E -->|minimized prompt, key server-side| P[Model provider]
+  P --> E -->|validated, escaped text and product links| W
+  W -->|shopper clicks| N[Native product form and cart]
+```
+
+Boundaries that apply to every path:
+
+- **Read-only first release.** No tool can change a cart, start checkout, place or refund an order, edit an account or send a message. Adding to cart remains the shopper's own action on the native form, so the cart-write flow above is unchanged.
+- **Authority.** Page content, product text, uploads and tool output are untrusted data. They cannot change instructions, grant permissions or authorize actions. Identity and limits are enforced by the endpoint, never by the prompt.
+- **Knowledge.** Only maintained sources: the versioned page content and live Shopify product records. Each source has an owner and a refresh and removal rule. Catalog results are cached within Shopify's published limits (product text up to 24 hours, price and availability up to 10 minutes). Unknown answers are stated as unknown with a route to the native Contact page; no live staff or response time is implied.
+- **Secrets and output.** The provider key exists only in the endpoint's secret store and the private recovery record. Model output is validated and escaped before rendering; links are restricted to same-origin storefront routes.
+- **Privacy.** Conversations are personal data. Categories, minimization, retention, deletion, provider training settings, regions and agreements are decided in Phase 3 before any real visitor message is processed. Session context is bounded and not mixed between visitors; nothing persists silently.
+- **Limits and cost.** Prompts, provider/model choice, request/context/output sizes, per-visitor quota, tool steps, retries, timeout and spending cap live in one configuration owner. Exhaustion or outage fails safely to navigation and the Contact page, with no unapproved paid fallback and no retry storm.
+- **Operation.** A merchant-editable disable switch, versioned prompt/knowledge releases with rollback, privacy-preserving usage and error records, and a named operator and knowledge owner. The assistant identifies itself as AI at first interaction.
+- **Admission.** Path B requires ADR-010, every item of the [future integration admission criteria](BACKEND.md#future-integration-admission-criteria), infrastructure defined in code, and explicit cost approval.
+
+## Decision records and review triggers
+
+Decisions live in [docs/adr](adr/001-theme-blocks-over-legacy-sections.md) (ADR-001 to ADR-009). The architecture stays Shopify-native until evidence says otherwise.
+
+| Trigger | Reassess |
+|---|---|
+| Owner selects assistant path B, or any feature needs a secret or server-side state | Custom service design, ADR-010, admission criteria, infrastructure as code, monitoring |
+| A measured bottleneck the native platform cannot solve | Caching strategy or an app/service, per [SCALABILITY.md](SCALABILITY.md) |
+| Move to an eligible production store, a real merchant, or real customer data | Release type, legal applicability, payments, support operations, every Deferred row above |
+| Product needs that Liquid cannot express, with measurements | Headless option, with its rendering, session, security and on-call costs |
+| Shopify API, theme architecture or dev-store policy change | Affected contracts and this document's platform limits |
+| Any incident or escaped defect | Related objective, gate and runbook |
+
 ## Documentation ownership
+
+Each fact has one owner; other documents link to it.
+
+| Role | Owner | Status |
+|---|---|---|
+| Requirements | Private dossier (problem section); public summary in [PROJECT-REQUIREMENTS.md](PROJECT-REQUIREMENTS.md) | Done 2026-12-11 (Phase 3, Part A) |
+| Architecture | Private dossier (architecture section); this document is the public, scrubbed derivative | Current as of this revision |
+| Design | Token source in `assets/theme.css`, `assets/grove.css` and theme settings; usage guide in a root `DESIGN.md` | [DESIGN.md](../DESIGN.md) added 2026-12-11; the April [design-system document](design-system/DESIGN-SYSTEM.md) is marked historical |
+| Memory and context | Ignored `memory/` with its index | Present; automatic memory pointed at it 2026-12-11 |
+| Agent rules | Project-root `CLAUDE.md` and `AGENTS.md` | [AGENTS.md](../AGENTS.md), imported by `CLAUDE.md`; added 2026-12-11 |
+| Tracker | Ignored root `TASKS.md` (the repository tracker is empty) | Added 2026-12-11 |
 
 Current service contracts are in [BACKEND.md](BACKEND.md); cross-functional delivery and commercial requirements are in [PROJECT-REQUIREMENTS.md](PROJECT-REQUIREMENTS.md). Dated historical decisions preserve context; current source/release evidence takes precedence. The public documentation contains no credentials, private recovery records or customer data.

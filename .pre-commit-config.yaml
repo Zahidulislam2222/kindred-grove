@@ -1,0 +1,33 @@
+# Local commit gate. Install once per clone with: pre-commit install
+# Every commit funnels through git, so this catches agent and manual edits alike.
+# Requires on the machine: gitleaks, bandit, pre-commit, Node, and Semgrep inside
+# WSL (settings in scripts/config/precommit.json). The Semgrep hook fails closed:
+# if Semgrep cannot run, the commit is blocked. Do not skip or remove hooks.
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks-staged
+        name: gitleaks (secrets in staged diff)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+        language: system
+        pass_filenames: false
+
+      - id: bandit
+        name: bandit (Python SAST, medium+ severity)
+        entry: bandit -q -ll
+        language: system
+        types: [python]
+
+      - id: semgrep-local
+        name: semgrep p/security-audit (WSL, fail closed)
+        entry: node scripts/ci/run-local-semgrep.cjs
+        language: system
+        types: [text]
+
+      - id: public-docs
+        name: public documentation regressions (links, anchors, wording)
+        entry: node --test tests/security/public-docs.test.cjs
+        language: system
+        pass_filenames: false
+        types: [markdown]

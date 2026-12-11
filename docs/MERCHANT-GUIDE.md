@@ -63,7 +63,7 @@ Current classic account/customer templates and comment/cart-note controls use na
 
 ## Privacy and localization
 
-Visitors use Shopify's native consent controls. The banner was configured across all 299 listed regions. Optional theme storage needs explicit consent and platform permission; withdrawal removes theme-owned optional keys. GPC/DNT deny optional analytics/marketing/sharing purposes in the theme. Network Intelligence remains enabled and app/platform processing has a separate merchant review.
+Visitors use Shopify's native consent controls. The banner was configured across all 299 listed regions on 2026-09-24; on 2026-12-11 the admin showed it in 237 regions, and the difference has not been explained. Optional theme storage needs explicit consent and platform permission; withdrawal removes theme-owned optional keys. GPC/DNT deny optional analytics/marketing/sharing purposes in the theme. Network Intelligence remains enabled and app/platform processing has a separate merchant review.
 
 Current native markets observed for this project were United States and Canada. EU selling, tax, labels, translations and fulfillment require market-specific preparation. A visitor's country selection must use Shopify localization rather than changing currency text alone.
 
