@@ -6,7 +6,7 @@ This repository contains the published Kindred Grove Shopify theme, native conte
 
 Until [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) is merged, current work is on the branch `feat/grove-journey-preview`; `main` is older and lacks most of the tests described here. Never push to `main` directly: its old workflow can write to the live theme.
 
-Install Git and the versions in `scripts/config/toolchain.json`:
+Install Git, [Node.js](https://nodejs.org/en/download) and the tools below, in the versions listed in `scripts/config/toolchain.json`. [Gitleaks](https://github.com/gitleaks/gitleaks/releases) is a downloaded program; one offline test fails without it:
 
 ```sh
 npm install --global "@shopify/cli@4.8.1"
@@ -23,7 +23,7 @@ Then install the locked test packages:
 ```sh
 git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
-npx playwright install chromium
+npx playwright install chromium   # or set CHROMIUM_PATH to an installed Chromium
 cp .env.example .env
 ```
 

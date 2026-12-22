@@ -69,7 +69,9 @@ profile, product questions get "cannot check products" and the log shows
 `toolError: catalog_rejected`. Switch the service off again in that case.
 
 `npx wrangler deploy --var ASSISTANT_ENABLED:false` also switches a running
-service off. There is no operator on call: the store owner watches cost and
+service off, but only until the next plain deploy, which reads `wrangler.jsonc`
+and switches it on again. To keep it off, set `ASSISTANT_ENABLED` to `"false"`
+in that file too. There is no operator on call: the store owner watches cost and
 errors, and whoever edits the page content owns what the assistant knows.
  To switch the assistant off, untick it in the theme settings (hides
 the panel) or set `ASSISTANT_ENABLED` to anything but `true` (stops all provider
