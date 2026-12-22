@@ -160,7 +160,7 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 | Compatibility of contracts | Applicable | Theme settings, section/block schemas, locale keys and the client-config payload are the contracts; changes stay backward compatible with saved merchant settings or ship with a migration note |
 | Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
 | Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
-| Handover verification | Verified with limit | A fresh-context reviewer followed the setup and explained the cart-write flow on 2026-12-22; no human developer has done it |
+| Handover verification | Verified with limit | On 2026-12-22 an AI agent set the project up from a fresh clone using the documents, ran every check that needs no store, and explained the cart-write flow. It found seven gaps in the instructions, since corrected. It had the project's agent rules in view, and no human developer has done it |
 | AI assistant | Deployed for testing, panel off (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); the deployed service passed its first checks |
 
 ## Source organization

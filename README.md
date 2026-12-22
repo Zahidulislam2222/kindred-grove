@@ -20,7 +20,7 @@ A Shopify pantry storefront with a cinematic, scroll-synchronized homepage, warm
 - Native consent controls, purpose-gated optional storage and a memory-only pantry quiz. Theme telemetry loaders are removed.
 - Responsive layouts, keyboard/focus behavior, mobile navigation without JavaScript and English/Arabic locale source.
 
-Historical Phase 2 evidence: **95/95 security/configuration tests**, **41 browser passes, 0 failures, 5 documented skips**, separate Quiz/Wholesale functional **2/2** and active axe **2/2**, and **150/150 exact local/artifact/development file hashes**. Theme Check reported **0 errors and 2 existing warnings**. See [testing](docs/TESTING.md) for scope, skips and manual checks still needed.
+The offline suite had 152 tests on 2026-12-22, all passing. Historical Phase 2 evidence: **95/95 security/configuration tests**, **41 browser passes, 0 failures, 5 documented skips**, separate Quiz/Wholesale functional **2/2** and active axe **2/2**, and **150/150 exact local/artifact/development file hashes**. Theme Check reported **0 errors and 2 existing warnings**. See [testing](docs/TESTING.md) for scope, skips and manual checks still needed.
 
 Canonical Quiz and Wholesale pages are now configured; their native resources are separate from theme templates. No test article is configured. Shopify-hosted accounts, checkout and app processing remain platform boundaries. The checkout extension is a [legacy, unsupported reference implementation](extensions/checkout-trust-badges/README.md), not a delivered checkout feature.
 
@@ -57,7 +57,7 @@ git clone https://github.com/Zahidulislam2222/kindred-grove.git
 cd kindred-grove
 git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
-npx playwright install chromium
+npx playwright install chromium   # or set CHROMIUM_PATH to an installed Chromium
 cp .env.example .env
 ```
 

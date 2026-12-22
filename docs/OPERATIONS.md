@@ -139,7 +139,7 @@ shopify theme publish --store <store> --theme <reviewed theme id>
 **Rollback.** The published release is commit `3d61bf8`, recorded in `docs/releases/2026-10-08.json`.
 
 1. Fastest, when the previous theme is still in the store and matches its record: publish that theme with the command above.
-2. Otherwise rebuild it: `git archive <release commit> assets blocks config layout locales sections snippets templates`, extract into an empty folder, `check` it against its record, and upload it to an unpublished theme. `--nodelete` keeps files the bad release added, so they appear under `added`; remove only those named files, or upload to a new theme with `--unpublished` instead. Publish after `check` reports `"identical": true` and the shop works in a browser.
+2. Otherwise rebuild it: `git -c core.autocrlf=false archive <release commit> assets blocks config layout locales sections snippets templates`, extract into an empty folder (without that setting, Git for Windows changes line endings in older releases and the check fails), `check` it against its record, and upload it to an unpublished theme. `--nodelete` keeps files the bad release added, so they appear under `added`; remove only those named files, or upload to a new theme with `--unpublished` instead. Publish after `check` reports `"identical": true` and the shop works in a browser.
 
 A manifest is never overwritten.
 

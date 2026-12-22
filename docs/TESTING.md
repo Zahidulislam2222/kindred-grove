@@ -1,5 +1,7 @@
 # Testing and CI boundaries — Kindred Grove
 
+The sections dated October 2026 and earlier are records of that day. For today's commands and gates, see [Which gates exist](#which-gates-exist) and the commands above it. The offline suite had 152 tests on 2026-12-22.
+
 ## Public documentation release verification — 2026-10-08
 
 The full offline security/configuration suite passed 102/102 after adding four public-documentation regressions. Local file links and heading anchors resolve; current landing documentation names password access, Shopify-managed backend ownership and future 1M+/99% objectives. Product framing checks preserve technical identifiers rather than rewriting protocol/evidence labels.
@@ -43,7 +45,7 @@ npm run typecheck
 npm run build
 npm test
 cd ../..
-npx playwright install chromium
+npx playwright install chromium   # or set CHROMIUM_PATH to an installed Chromium
 npm run test:assistant
 ```
 
