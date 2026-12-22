@@ -150,7 +150,7 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 
 | Capability | Decision | Reason and review trigger |
 |---|---|---|
-| Project database, schema migrations, pooling, replicas | Counters only, not deployed | Shopify owns all durable commerce data. The assistant Worker keeps one small SQLite store of request counts and cost, with no messages and nothing to restore: losing it resets the day's counts. Trigger: any custom service that stores data people rely on |
+| Project database, schema migrations, pooling, replicas | Counters only | Shopify owns all durable commerce data. The assistant Worker keeps one small SQLite store of request counts and cost, with no messages and nothing to restore: losing it resets the day's counts. Trigger: any custom service that stores data people rely on |
 | Redis or other cache | Not applicable | Shopify and its CDN cache rendering; the assistant Worker keeps product lookups in memory for five minutes. Trigger: a custom service with a measured repeated read |
 | Queues, events, outbox, webhooks | Not applicable | No asynchronous project work. Trigger: webhook or background processing, under the [admission criteria](BACKEND.md#future-integration-admission-criteria) |
 | Kubernetes, containers | Not applicable | Nothing to orchestrate |
@@ -161,7 +161,7 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 | Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
 | Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
 | Handover verification | Unverified | Fresh-context setup and flow explanation planned in Phases 7 and 10 |
-| AI assistant | Built locally, not deployed (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); a deployed service is Unverified |
+| AI assistant | Deployed for testing, panel off (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); the deployed service passed its first checks |
 
 ## Source organization
 
@@ -222,7 +222,7 @@ Deployment order: inspect native theme role → retain remote snapshot → recon
 
 ## Planned storefront assistant
 
-Status: **not shipped.** The owner chose to trial path A on 2026-12-11; the trial did not meet its thresholds and the agent is switched off ([ADR-010](adr/010-storefront-assistant-native-inbox-trial.md)). The owner then chose path B, the custom read-only assistant ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); it was built, tested and evaluated with the real model on 2026-12-22 and waits for the owner's approval of the running cost, the open privacy conditions and the deployment. The owner chooses the path; this document records the options and the boundaries any path must respect. Delivery, acceptance and evaluation are Phase 4, Part A of the [build plan](../BUILD-PLAN.md).
+Status: **deployed for testing, not shown to visitors.** The owner chose to trial path A on 2026-12-11; the trial did not meet its thresholds and the agent is switched off ([ADR-010](adr/010-storefront-assistant-native-inbox-trial.md)). The owner then chose path B, the custom read-only assistant ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); it was built, tested and evaluated with the real model on 2026-12-22 and deployed for testing the same day. The open privacy conditions must be settled before the panel is shown to visitors. The owner chooses the path; this document records the options and the boundaries any path must respect. Delivery, acceptance and evaluation are Phase 4, Part A of the [build plan](../BUILD-PLAN.md).
 
 Scope for a first release: help public visitors find products, understand product facts already on the product record, get shipping/returns/FAQ answers from the seven native pages, navigate and use the pantry quiz. Signed-in order help is Deferred and staff/admin assistance is Not applicable, with reasons in the build plan.
 
@@ -260,7 +260,7 @@ Boundaries that apply to every path:
 
 ## Decision records and review triggers
 
-Decisions live in [docs/adr](adr/001-theme-blocks-over-legacy-sections.md) (ADR-001 to ADR-011). The architecture stays Shopify-native apart from the one assistant endpoint decided in ADR-011, which is built and tested locally but not deployed.
+Decisions live in [docs/adr](adr/001-theme-blocks-over-legacy-sections.md) (ADR-001 to ADR-011). The architecture stays Shopify-native apart from the one assistant endpoint decided in ADR-011, which is deployed for testing with its panel off.
 
 | Trigger | Reassess |
 |---|---|

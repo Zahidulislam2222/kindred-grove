@@ -34,7 +34,7 @@ The details above describe the custom theme only. They do not establish that eve
 
 ## Storefront assistant (built, switched off)
 
-No visitor can reach the assistant today: it is off in the theme and its service is not deployed. If it is switched on:
+No visitor can reach the assistant today: it is off in the theme, and its service is deployed for testing only. If it is switched on:
 
 - A question and the recent messages of that chat go to a service on Cloudflare and from there to Anthropic, which writes the answer. Product search words go to Shopify, which hosts the store.
 - The panel says that it is AI, and that personal, health and payment details should not be shared. Nothing is sent before the visitor sends a question.

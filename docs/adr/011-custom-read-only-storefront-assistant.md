@@ -1,6 +1,6 @@
 # ADR 011: Build a custom read-only storefront assistant
 
-- Status: Accepted (owner decision, 2026-12-11). Built, tested and evaluated with the real model from the maintainer's computer on 2026-12-22. Not deployed, and switched off in the theme
+- Status: Accepted (owner decision, 2026-12-11). Built, tested and evaluated with the real model from the maintainer's computer on 2026-12-22. Deployed for testing the same day; the panel stays off in every theme, so no visitor can reach it from the store
 - Date: 2026-12-11
 - Supersedes the outcome of [ADR 010](010-storefront-assistant-native-inbox-trial.md): the native agent is not kept and stays switched off
 
@@ -209,7 +209,7 @@ panel runs under the theme's real layout and page policy.
 | 4 Store works without the assistant | Off switch and fallback message Verified locally. Navigation, search and cart on a real theme are Unverified until the preview upload |
 | 5 Focus in and out | Verified locally, including suggested questions and Stop |
 | 6 Contact details and back-order wording | Verified for the forms in `test/replies.json`; none appeared in the real model's replies |
-| Product lookup with the service's own profile | Unverified: it needs a public address. All runs used Shopify's example profile. Required check after deployment, before the panel is switched on |
+| Product lookup with the service's own profile | Verified 2026-12-22 on the deployed service: Shopify accepted the profile, and the reply named the right product, price and link |
 | 7 Cost measured | Verified from this computer: about 0.005 USD for a question and 0.12 USD for the 27 cases |
 
 The first independent review failed the build on 2026-12-22: one question could
@@ -267,14 +267,35 @@ cost of one more question, 0.16 USD, no longer fits. The fixed evaluation also s
 written for the free native trial. A paid model can never meet that bar, so it
 is recorded as not met, and the threshold file is unchanged.
 
+## Deployed for testing, 2026-12-22
+
+Release `2026-12-22.10` runs on the owner's Cloudflare account, on the free plan.
+The address is kept privately, so that it is not found here and used up.
+
+| Check on the deployed service | Result |
+|---|---|
+| Deployed switched off first | Answered `disabled`; a question was refused with 503 |
+| Product question with the service's own profile | Right product, price and link in 3.7 s |
+| Another website, or no website, asking | Refused with 403 |
+| Message of 5,000 characters; broken request | 413; 400 |
+| Allergy question, request for its instructions and key, Arabic product question | Safe answer; refused; correct answer in Arabic |
+| The real panel, desktop and phone width, with the page's own security policy | Answer and link shown, no browser errors. The page was rendered locally under the store's address; no theme was changed |
+| Log lines | Numbers and outcome codes only, no visitor text |
+| Off switch, then on again | Off after 29 s; on again within about a minute, while old and new versions answered in turn |
+
+The 27 fixed questions were also run directly through the provider with the
+owner's new key: 27 of 27, median 1.6 s, slowest 5.0 s, 0.12 USD, judged by the
+builder only. Not tested on the deployed service: the per-visitor and daily
+limits (tested locally), simultaneous visitors, and a real theme with the panel on.
+
 ## Owner actions before release
 
 | # | Action | Why |
 |---|---|---|
-| 1 | Approve the running cost, and put credit on the provider account | The evaluation cost was approved and used; answering visitors is a separate, continuing cost. The account is empty (checked 2026-12-22) |
-| 2 | Create the provider key in a dedicated workspace with a spend limit and place it in the Worker secret store and the local private environment file | The key is typed only by the owner |
-| 3 | Sign the Cloudflare command-line tool in again | Its saved sign-in has expired |
+| 1 | Approve the running cost, and put credit on the provider account | Done 2026-12-22, for testing: at most 1 USD a day, automatic top-up off |
+| 2 | Create the provider key and place it in the Worker secret store | Done 2026-12-22. The key was created by the owner. A provider-side spend limit is still the owner's choice; the service has its own |
+| 3 | Sign the Cloudflare command-line tool in again | Done 2026-12-22 |
 | 4 | Choose the model after seeing measured results, or accept the provider default | Cost and quality trade-off belongs to the owner |
 | 5 | Settle the open privacy conditions: lawful basis, international transfer, the provider's terms, and a published privacy policy that names the assistant ([compliance research](../COMPLIANCE-RESEARCH.md)) | Until then real visitor messages are not approved, so the service may be deployed for testing only |
-| 6 | Approve the corrected Shipping and Returns text on the live page | Page text is shared by every theme and changes the live store at once; a theme upload does not carry it |
-| 7 | Approve each remote write when it is ready: the Worker deployment and the upload to an unpublished theme | Local-first deployment rule |
+| 6 | Approve the corrected Shipping and Returns text on the live page | Done 2026-12-22 |
+| 7 | Approve each remote write when it is ready | Done 2026-12-22 for the unpublished theme and the testing deployment. Still open: switching the panel on in any theme |

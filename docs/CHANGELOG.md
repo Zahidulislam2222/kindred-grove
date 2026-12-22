@@ -2,7 +2,7 @@
 
 ## Unreleased — on the unpublished staging theme since 2026-12-22, not live
 
-- Added a read-only storefront assistant, off by default and not deployed ([ADR 011](adr/011-custom-read-only-storefront-assistant.md)).
+- Added a read-only storefront assistant, off by default; its service is deployed for testing only ([ADR 011](adr/011-custom-read-only-storefront-assistant.md)).
 - The homepage film streams instead of downloading completely first; five homepage images are smaller.
 - When Shopify refuses an item, the shopper is told so instead of "we could not confirm", and the cart drawer no longer opens over that message. Old failure messages are cleared. Add buttons work again once the cart can be read after a failure.
 - A scheduled check that the store answers, with a failed run as the alert. It starts when this branch reaches `main`.
