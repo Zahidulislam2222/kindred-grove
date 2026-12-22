@@ -24,9 +24,6 @@
  * A11y: focus trap, ESC, restores focus on close, body scroll lock, aria-live
  * on counts + free-ship message.
  */
-/** How many save delays an unsent gift note waits for another cart change to settle. */
-const NOTE_WAITS = 8;
-
 class KindredGroveCartDrawer extends HTMLElement {
   constructor() {
     super();
@@ -233,30 +230,46 @@ class KindredGroveCartDrawer extends HTMLElement {
     }
   }
 
-  _queueNoteSave(value, waited = 0) {
-    const status = this.querySelector('[data-kg-cart-note-status]');
-    if (status) status.textContent = this._t('noteSaving');
-    clearTimeout(this.noteTimer);
-    this.noteTimer = setTimeout(() => this._saveNote(value, waited), window.KGClient.limits.cartNoteDebounceMs);
+  /** Every keystroke replaces the note to save, so an older text can never be sent after a newer one. */
+  _queueNoteSave(value) {
+    const { cartNoteDebounceMs, requestTimeoutMs } = window.KGClient.limits;
+    this.noteText = String(value).slice(0, 500);
+    // Long enough for a cart change and the cart read after it to time out.
+    this.noteDeadline = Date.now() + 2 * (requestTimeoutMs + cartNoteDebounceMs);
+    this._scheduleNoteSave();
   }
 
-  async _saveNote(note, waited = 0) {
-    const status = this.querySelector('[data-kg-cart-note-status]');
+  _scheduleNoteSave() {
+    this._showNoteStatus('noteSaving');
+    clearTimeout(this.noteTimer);
+    this.noteTimer = setTimeout(() => this._saveNote(), window.KGClient.limits.cartNoteDebounceMs);
+  }
+
+  async _saveNote() {
+    const note = this.noteText;
+    let outcome;
     try {
-      const outcome = await this._mutate('update', { note: String(note).slice(0, 500) });
-      if (outcome.ok) {
-        if (status) status.textContent = this._t('noteSaved');
-      } else if (outcome.sent === false && waited < NOTE_WAITS && this.isConnected) {
-        // Another change was being settled, so this note never left: wait and send it once.
-        this._queueNoteSave(note, waited + 1);
-      } else {
-        if (outcome.reconciled) this._applyCart(outcome.cart);
-        if (status) status.textContent = this._t('statusUnknown');
-        if (!outcome.reconciled) this._disableCartWrites();
-      }
+      outcome = await this._mutate('update', { note });
     } catch (_error) {
-      if (status) status.textContent = this._t('statusError');
+      outcome = { ok: false };
     }
+    // The shopper typed on meanwhile: that newer text has its own save and its own status.
+    if (note !== this.noteText || !this.isConnected) return;
+    if (outcome.ok) {
+      this._showNoteStatus('noteSaved');
+    } else if (outcome.sent === false && Date.now() < this.noteDeadline) {
+      // Another change was being settled, so this note never left: wait and send it once.
+      this._scheduleNoteSave();
+    } else {
+      if (outcome.reconciled) this._applyCart(outcome.cart);
+      this._showNoteStatus('noteError');
+      if (!outcome.reconciled && outcome.sent !== false) this._disableCartWrites();
+    }
+  }
+
+  _showNoteStatus(key) {
+    const status = this.querySelector('[data-kg-cart-note-status]');
+    if (status) status.textContent = this._t(key);
   }
 
   /* ----- refresh render ----- */

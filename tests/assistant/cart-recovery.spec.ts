@@ -237,28 +237,89 @@ test('cart drawer: a refused quantity is explained, and the note goes away after
   await expect(drawer(page).locator('[data-kg-cart-status]')).toHaveText('');
 });
 
-test('cart drawer: a gift note typed during a refused change is still sent once, and the reason stays', async ({ page }) => {
-  await setUp(page);
-  await page.locator('[data-kg-atc-button]').click();
-  await expect(drawer(page)).toBeVisible();
-  const notes: string[] = [];
-  let answer = () => {};
-  const held = new Promise<void>((resolve) => { answer = resolve; });
-  await page.route(/\/cart\/change\.js$/, (route) => route.fulfill({ status: 422, json: { status: 422 } }));
-  // The cart is read again after the refusal; the note is typed and saved while that read is open.
-  await page.route(/\/cart\.js$/, async (route) => { await held; await route.fulfill({ json: cart(1) }); });
-  await page.route(/\/cart\/update\.js$/, (route) => { notes.push(route.request().postDataJSON().note); return route.fulfill({ json: cart(1) }); });
-  await expect(drawer(page).locator('[data-kg-qty-increment]').first()).toBeVisible();
-  const reading = page.waitForRequest(/\/cart\.js$/);
-  await drawer(page).locator('[data-kg-qty-increment]').first().click();
-  await reading;
-  await drawer(page).locator('[data-kg-cart-note]').evaluate((note: HTMLTextAreaElement) => { note.value = 'With love'; note.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.waitForTimeout(600);
-  expect(notes).toEqual([]);
-  answer();
-  await expect.poll(() => notes, { timeout: 6000 }).toEqual(['With love']);
-  await expect(drawer(page).locator('[data-kg-cart-note-status]')).toHaveText(LOCALES.en.cart.note_saved);
-  await expect(drawer(page).locator('[data-kg-cart-status]')).toHaveText(text.cart_not_added);
-  await page.waitForTimeout(600);
-  expect(notes).toHaveLength(1);
+test.describe('gift note', () => {
+  /** Opens the cart, starts a quantity change that will be refused, and holds that change or the cart read after it. */
+  async function whileSettling(page: Page, hold: 'change' | 'read' = 'read') {
+    await setUp(page);
+    await page.locator('[data-kg-atc-button]').click();
+    await expect(drawer(page)).toBeVisible();
+    const notes: string[] = [];
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route(/\/cart\/change\.js$/, async (route) => { if (hold === 'change') await held; await route.fulfill({ status: 422, json: { status: 422 } }); });
+    await page.route(/\/cart\.js$/, async (route) => { if (hold === 'read') await held; await route.fulfill({ json: cart(1) }); });
+    await page.route(/\/cart\/update\.js$/, (route) => { notes.push(route.request().postDataJSON().note); return route.fulfill({ json: cart(1) }); });
+    const more = drawer(page).locator('[data-kg-qty-increment]').first();
+    await expect(more).toBeVisible();
+    const started = page.waitForRequest(hold === 'change' ? /\/cart\/change\.js$/ : /\/cart\.js$/);
+    await more.click();
+    await started;
+    return { notes, answer };
+  }
+  const type = (page: Page, value: string) => drawer(page).locator('[data-kg-cart-note]').evaluate((note: HTMLTextAreaElement, text) => { note.value = text; note.dispatchEvent(new Event('input', { bubbles: true })); }, value);
+  const noteStatus = (page: Page) => drawer(page).locator('[data-kg-cart-note-status]');
+
+  test('typed during a refused change, it is sent once and the reason stays', async ({ page }) => {
+    const { notes, answer } = await whileSettling(page);
+    await type(page, 'With love');
+    await page.waitForTimeout(600);
+    expect(notes).toEqual([]);
+    answer();
+    await expect.poll(() => notes, { timeout: 6000 }).toEqual(['With love']);
+    await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_saved);
+    await expect(drawer(page).locator('[data-kg-cart-status]')).toHaveText(text.cart_not_added);
+    await page.waitForTimeout(600);
+    expect(notes).toHaveLength(1);
+  });
+
+  // With the change held, the first text waits in the queue and comes back unsent after the second was typed.
+  for (const [hold, pause] of [['change', 600], ['change', 900], ['read', 100], ['read', 600]] as const) {
+    test(`text added ${pause} ms later is what gets saved (${hold} still open)`, async ({ page }) => {
+      const { notes, answer } = await whileSettling(page, hold);
+      await type(page, 'With love');
+      await page.waitForTimeout(pause);
+      await type(page, 'With love, from Sara');
+      await page.waitForTimeout(250);
+      answer();
+      await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_saved, { timeout: 6000 });
+      await page.waitForTimeout(900);
+      expect(notes).toEqual(['With love, from Sara']);
+    });
+  }
+
+  test('it survives a cart read of five seconds', async ({ page }) => {
+    const { notes, answer } = await whileSettling(page);
+    await type(page, 'With love');
+    await page.waitForTimeout(5000);
+    answer();
+    await expect.poll(() => notes, { timeout: 3000 }).toEqual(['With love']);
+    await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_saved);
+  });
+
+  test('an old save that finishes late does not claim the newer text is saved', async ({ page }) => {
+    await setUp(page);
+    await page.locator('[data-kg-atc-button]').click();
+    await expect(drawer(page)).toBeVisible();
+    const notes: string[] = [];
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route(/\/cart\/update\.js$/, async (route) => { notes.push(route.request().postDataJSON().note); if (notes.length === 1) await held; await route.fulfill({ json: cart(1) }); });
+    await type(page, 'With love');
+    await expect.poll(() => notes.length).toBe(1);
+    await type(page, 'With love, from Sara');
+    answer();
+    await page.waitForTimeout(150);
+    await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_saving);
+    await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_saved);
+    expect(notes).toEqual(['With love', 'With love, from Sara']);
+  });
+
+  test('a refused note says that the note was not saved', async ({ page }) => {
+    await setUp(page);
+    await page.locator('[data-kg-atc-button]').click();
+    await expect(drawer(page)).toBeVisible();
+    await page.route(/\/cart\/update\.js$/, (route) => route.fulfill({ status: 422, json: { status: 422 } }));
+    await type(page, 'With love');
+    await expect(noteStatus(page)).toHaveText(LOCALES.en.cart.note_error);
+  });
 });
