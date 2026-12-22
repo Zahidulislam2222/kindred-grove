@@ -2,7 +2,8 @@
 
 // One bounded, read-only observation per indicator. No cookies, no passwords,
 // no cart writes, no retries. A 200 answer is not enough: the content decides.
-// Usage: node scripts/availability/probe.cjs [--record]
+// Usage: node scripts/availability/probe.cjs [--record] [--watch]
+// --watch checks only the indicators listed under "watch" in config.json.
 // Exit code 1 when any indicator is not good, so a scheduler can raise an alert.
 
 const fs = require('node:fs');
@@ -66,10 +67,10 @@ async function observe(name, config, fetcher = fetch) {
 }
 
 async function main(args) {
-  if (args.some((value) => value !== '--record')) throw new TypeError('Only --record is accepted. The target is fixed in config.json.');
+  if (args.some((value) => !['--record', '--watch'].includes(value))) throw new TypeError('Only --record and --watch are accepted. The target is fixed in config.json.');
   const config = loadConfig();
   const results = [];
-  for (const name of Object.keys(config.indicators)) results.push(await observe(name, config));
+  for (const name of args.includes('--watch') ? config.watch.indicators : Object.keys(config.indicators)) results.push(await observe(name, config));
   for (const result of results) console.log(JSON.stringify(result));
   if (args.includes('--record')) {
     const folder = path.join(root, config.dataFolder);

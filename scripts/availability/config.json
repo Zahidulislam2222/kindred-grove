@@ -13,6 +13,7 @@
     "browsing": { "path": "/", "meaning": "A visitor sees real store content.", "accept": "store_content" },
     "cart_read": { "path": "/cart.js", "meaning": "The cart can be read. Adding and removing items is checked only by the browser suite.", "accept": "cart_json" }
   },
+  "watch": { "indicators": ["entry"], "note": "The scheduled check uses only these. While the store is locked, browsing and cart_read cannot succeed; add them when it opens." },
   "alerts": [
     { "name": "fast_burn", "burn": 14.4, "windowsHours": [1, 6], "minimumObservations": 4, "action": "Page the incident owner." },
     { "name": "sustained_burn", "burn": 6, "windowsHours": [6, 72], "minimumObservations": 20, "action": "Open a ticket." }

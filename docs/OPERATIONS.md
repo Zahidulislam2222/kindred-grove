@@ -35,7 +35,9 @@ node scripts/availability/report.cjs           # 30-day figures from recorded re
 
 Observed once on 2026-12-22 from the maintainer's computer: the password gate loads in about one second; browsing and cart reads are **not available to an anonymous visitor**, because the development store is locked. That is the correct result. Adding, changing and removing cart items is checked only by the browser suite.
 
-Not done: no scheduler runs the probe, no one receives an alert, and there is no 30-day measurement. A laptop check is not continuous monitoring. The owner chooses where the probe runs and who is told.
+Alerts: `.github/workflows/availability.yml` runs `probe.cjs --watch` every 30 minutes on GitHub at no charge, and checks again a minute later before it fails. A failed run is the alert: GitHub emails the repository owner, who last edited the schedule, if their Actions notifications are on. It starts only when the file is on `main`. It checks that the locked store answers, not that shopping works; when the store opens, add `browsing` and `cart_read` to `watch` in the configuration.
+
+Not done: the schedule has not started, no alert has been received in a test, and there is no 30-day measurement, because the hosted check keeps no results. GitHub can start scheduled runs late and stops them after 60 days without repository activity.
 
 ## Monitoring design and alert policy
 
