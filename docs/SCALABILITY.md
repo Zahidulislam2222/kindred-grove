@@ -39,6 +39,18 @@ Let `P = C / V`, where `V` is average seconds per page view. Then:
 
 This single-variable model hides important effects. A short campaign link burst, crawlers, cache-cold deployments, slow clients, long-running media transfers, repeated search, cart polling, payment selection and checkout conversion can change the mix materially. Model each separately. Do not infer that every page view produces an origin hit, or that a successful homepage means the cart and checkout are available.
 
+### Page weight and the assistant
+
+PROJECTED by `scripts/capacity/model.cjs` with the assumptions in `scenarios.json`: 1,600 KB per page view (the local cold phone visit, nothing cached) and one assistant question per 200 page views.
+
+| Simultaneous visitors | Transfer | At a 3× burst | Assistant questions | Time until the assistant's 500-question daily limit |
+|---:|---:|---:|---:|---:|
+| 10,000 | 13 Gbit/s | 39 Gbit/s | 5 per second | under 2 minutes |
+| 100,000 | 131 Gbit/s | 393 Gbit/s | 50 per second | 10 seconds |
+| 1,000,000 | 1,311 Gbit/s | 3,932 Gbit/s | 500 per second | 1 second |
+
+Shopify's CDN carries the transfer, so these figures are a reason to keep pages light and to ask Shopify before an event, not a load on a project server. The assistant is deliberately small: when a limit is reached it says it is unavailable and offers the Contact page, and shopping is unaffected. Its money limit (1 USD a day) normally ends before the question limit. Serving a real audience needs a higher approved budget, a paid hosting plan above 100,000 requests a day, and counters split across several objects, because one object handles every question today. None of these is built or approved.
+
 ## Bottleneck map and ownership
 
 | Path | Main capacity questions | Owner / evidence required |
@@ -103,7 +115,7 @@ node --test tests/security/capacity-model.test.cjs
 
 The harness binds only to `127.0.0.1`, accepts no destination URL, and enforces configured request, concurrency and duration bounds. Do not modify it into an external load generator without a separate authorization and safety design.
 
-Media is a first-order user and network cost. The journey asset is 5,762,469 bytes on disk (about 5.50 MiB); one million complete downloads would total about 5.24 TiB before protocol overhead. That's transfer arithmetic, not observed CDN egress, billing or cache-miss volume. Measure start/finish rates, device/network classes, actual byte ranges, cache behavior and abandoned downloads before a campaign. Keep posters, still imagery and reduced-motion behavior usable; compare native hosted range playback with the existing whole-asset behavior using real browser measurements before changing it.
+Media is a first-order user and network cost. The journey asset is 5,762,469 bytes on disk (about 5.50 MiB); one million complete downloads would total about 5.24 TiB before protocol overhead. That's transfer arithmetic, not observed CDN egress, billing or cache-miss volume. Measure start/finish rates, device/network classes, actual byte ranges, cache behavior and abandoned downloads before a campaign. Keep posters, still imagery and reduced-motion behavior usable; the film now streams, so a visitor who does not scroll fetches part of it (see [PERFORMANCE.md](PERFORMANCE.md)); hosted range behavior is still to be measured.
 
 ## References
 

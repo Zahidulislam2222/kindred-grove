@@ -1,0 +1,25 @@
+{
+  "note": "Single owner of probe and error-budget settings. The 99% target is a proposal until a service owner accepts it.",
+  "windowDays": 30,
+  "target": 0.99,
+  "intervalMinutes": 15,
+  "coverageFloor": 0.9,
+  "timeoutMs": 10000,
+  "maxResponseBytes": 1048576,
+  "dataFolder": "availability-data",
+  "origin": "https://kindred-grove.zahidul-islam.com",
+  "indicators": {
+    "entry": { "path": "/password", "meaning": "The public password gate of the development store loads. This is not shopping.", "accept": "password_gate" },
+    "browsing": { "path": "/", "meaning": "A visitor sees real store content.", "accept": "store_content" },
+    "cart_read": { "path": "/cart.js", "meaning": "The cart can be read. Adding and removing items is checked only by the browser suite.", "accept": "cart_json" }
+  },
+  "alerts": [
+    { "name": "fast_burn", "burn": 14.4, "windowsHours": [1, 6], "minimumObservations": 4, "action": "Page the incident owner." },
+    { "name": "sustained_burn", "burn": 6, "windowsHours": [6, 72], "minimumObservations": 20, "action": "Open a ticket." }
+  ],
+  "budgetResponses": [
+    { "spent": 1, "action": "Stop risky releases. Only fixes and rollbacks ship until the window recovers." },
+    { "spent": 0.5, "action": "Review recent changes before the next release." }
+  ],
+  "assistant": { "minimumQuestions": 50, "answeredFloor": 0.95, "p95FirstTextMs": 8000, "lookupErrorCeiling": 0.02, "filteredReplyCeiling": 0.02 }
+}

@@ -150,18 +150,18 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 
 | Capability | Decision | Reason and review trigger |
 |---|---|---|
-| Project database, schema migrations, pooling, replicas | Not applicable | Shopify owns all durable commerce data. Trigger: any custom service that stores data |
-| Redis or other cache | Not applicable | No project server; Shopify and its CDN cache rendering. Trigger: a custom service with a measured repeated read |
+| Project database, schema migrations, pooling, replicas | Counters only, not deployed | Shopify owns all durable commerce data. The assistant Worker keeps one small SQLite store of request counts and cost, with no messages and nothing to restore: losing it resets the day's counts. Trigger: any custom service that stores data people rely on |
+| Redis or other cache | Not applicable | Shopify and its CDN cache rendering; the assistant Worker keeps product lookups in memory for five minutes. Trigger: a custom service with a measured repeated read |
 | Queues, events, outbox, webhooks | Not applicable | No asynchronous project work. Trigger: webhook or background processing, under the [admission criteria](BACKEND.md#future-integration-admission-criteria) |
 | Kubernetes, containers | Not applicable | Nothing to orchestrate |
-| Microservices | Not applicable | One theme artifact; no independently deployable service |
-| Infrastructure as code | Not applicable today | One hand-managed DNS record with before/after inventory. Trigger: the first provisioned resource (for example a Phase 4 assistant endpoint), which is then defined in code with pinned versions and protected state |
+| Microservices | Not applicable | One theme artifact and one small optional Worker; the store works without it |
+| Infrastructure as code | Written, not applied | `services/assistant/wrangler.jsonc` defines the assistant Worker and its counter storage; nothing is provisioned. One hand-managed DNS record remains, with before/after inventory |
 | CDN and public caching | Platform-managed | Theme controls asset weight and cacheable markup only |
 | Compatibility of contracts | Applicable | Theme settings, section/block schemas, locale keys and the client-config payload are the contracts; changes stay backward compatible with saved merchant settings or ship with a migration note |
 | Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
 | Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
 | Handover verification | Unverified | Fresh-context setup and flow explanation planned in Phases 7 and 10 |
-| AI assistant | Failed today | None assessed or built before this revision; see the planned design below and Phase 4, Part A |
+| AI assistant | Built locally, not deployed (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); a deployed service is Unverified |
 
 ## Source organization
 
@@ -222,17 +222,17 @@ Deployment order: inspect native theme role → retain remote snapshot → recon
 
 ## Planned storefront assistant
 
-Status: **planned, not implemented, path undecided.** Nothing in this section is shipped. The owner chooses the path; this document records the options and the boundaries any path must respect. Delivery, acceptance and evaluation are Phase 4, Part A of the [build plan](../BUILD-PLAN.md).
+Status: **not shipped.** The owner chose to trial path A on 2026-12-11; the trial did not meet its thresholds and the agent is switched off ([ADR-010](adr/010-storefront-assistant-native-inbox-trial.md)). The owner then chose path B, the custom read-only assistant ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); it was built, tested and evaluated with the real model on 2026-12-22 and waits for the owner's approval of the running cost, the open privacy conditions and the deployment. The owner chooses the path; this document records the options and the boundaries any path must respect. Delivery, acceptance and evaluation are Phase 4, Part A of the [build plan](../BUILD-PLAN.md).
 
 Scope for a first release: help public visitors find products, understand product facts already on the product record, get shipping/returns/FAQ answers from the seven native pages, navigate and use the pantry quiz. Signed-in order help is Deferred and staff/admin assistance is Not applicable, with reasons in the build plan.
 
 | Path | Composition | Trade-offs |
 |---|---|---|
-| A. Native Shopify Inbox agent | Shopify-operated chat on the online store; no project service, no project-held provider key | Simplest and keeps the Shopify-first architecture; eligibility on this dev store is Unverified; prompts, evaluation hooks and limits are controlled by the platform, so project-specific evaluation is narrower |
-| B. Custom read-only assistant | Theme Web Component → one project endpoint holding the provider key → model provider; approved knowledge from `content/storefront-pages.json`; live product facts from Shopify's [Storefront Catalog MCP](https://shopify.dev/docs/agents/catalog/storefront-catalog) | Full control and a complete evaluation story; ends the "no custom service" position, adds an operator, metered inference cost, privacy obligations and a new failure domain; behavior of the catalog endpoint behind the dev-store password is Unverified |
+| A. Native Shopify Inbox agent | Shopify-operated chat on the online store; no project service, no project-held provider key | Simplest and keeps the Shopify-first architecture; it installs and answers on this dev store (trial, 2026-12-11), but the theme's content security policy must list its frame host; prompts, evaluation hooks and limits are controlled by the platform, so project-specific evaluation is narrower |
+| B. Custom read-only assistant | Theme Web Component → one project endpoint holding the provider key → model provider; approved knowledge from `content/storefront-pages.json`; live product facts from Shopify's [Storefront Catalog MCP](https://shopify.dev/docs/agents/catalog/storefront-catalog) | Full control and a complete evaluation story; ends the "no custom service" position, adds an operator, metered inference cost, privacy obligations and a new failure domain. Catalog search behind the dev-store password was Verified on 2026-12-22 with Shopify's example agent profile; with the service's own profile it is Unverified until deployment |
 | C. Recorded exception | No assistant for this review release | No new risk or cost; the requirement stays Deferred with a review trigger |
 
-Recommendation: evaluate A first; choose B only if A is unavailable or cannot meet the scope. The Phase 3 [assistant data assessment](COMPLIANCE-RESEARCH.md#assistant-data-assessment-input-to-phase-4) of 2026-12-11 found that A, as Shopify documents it, conflicts with four boundaries below (cart writes, order lookup, knowledge sources and deletion), so choosing A now also means the owner accepting those conflicts in the decision record. Shopify removed the earlier Storefront MCP catalog and cart tools, so B must build on the catalog endpoint above, not on the retired one ([migration note](https://shopify.dev/docs/apps/build/storefront-mcp)).
+Recommendation as first recorded: evaluate A first; choose B only if A is unavailable or cannot meet the scope. That is what happened: A was trialled, missed its thresholds, and the owner moved to B. The Phase 3 [assistant data assessment](COMPLIANCE-RESEARCH.md#assistant-data-assessment-input-to-phase-4) of 2026-12-11 found that A, as Shopify documents it, conflicts with four boundaries below (cart writes, order lookup, knowledge sources and deletion), so choosing A now also means the owner accepting those conflicts in the decision record. Shopify removed the earlier Storefront MCP catalog and cart tools, so B must build on the catalog endpoint above, not on the retired one ([migration note](https://shopify.dev/docs/apps/build/storefront-mcp)).
 
 Path B data flow and trust boundaries:
 
@@ -256,15 +256,15 @@ Boundaries that apply to every path:
 - **Privacy.** Conversations are personal data. Categories, minimization, retention, deletion, provider training settings, regions and agreements are decided in Phase 3 before any real visitor message is processed. Session context is bounded and not mixed between visitors; nothing persists silently.
 - **Limits and cost.** Prompts, provider/model choice, request/context/output sizes, per-visitor quota, tool steps, retries, timeout and spending cap live in one configuration owner. Exhaustion or outage fails safely to navigation and the Contact page, with no unapproved paid fallback and no retry storm.
 - **Operation.** A merchant-editable disable switch, versioned prompt/knowledge releases with rollback, privacy-preserving usage and error records, and a named operator and knowledge owner. The assistant identifies itself as AI at first interaction.
-- **Admission.** Path B requires ADR-010, every item of the [future integration admission criteria](BACKEND.md#future-integration-admission-criteria), infrastructure defined in code, and explicit cost approval.
+- **Admission.** Path B has its own decision record ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)) and requires every item of the [future integration admission criteria](BACKEND.md#future-integration-admission-criteria), infrastructure defined in code, and explicit cost approval.
 
 ## Decision records and review triggers
 
-Decisions live in [docs/adr](adr/001-theme-blocks-over-legacy-sections.md) (ADR-001 to ADR-009). The architecture stays Shopify-native until evidence says otherwise.
+Decisions live in [docs/adr](adr/001-theme-blocks-over-legacy-sections.md) (ADR-001 to ADR-011). The architecture stays Shopify-native apart from the one assistant endpoint decided in ADR-011, which is built and tested locally but not deployed.
 
 | Trigger | Reassess |
 |---|---|
-| Owner selects assistant path B, or any feature needs a secret or server-side state | Custom service design, ADR-010, admission criteria, infrastructure as code, monitoring |
+| Owner selects assistant path B (done 2026-12-11, ADR-011), or any other feature needs a secret or server-side state | Custom service design, a decision record, admission criteria, infrastructure as code, monitoring |
 | A measured bottleneck the native platform cannot solve | Caching strategy or an app/service, per [SCALABILITY.md](SCALABILITY.md) |
 | Move to an eligible production store, a real merchant, or real customer data | Release type, legal applicability, payments, support operations, every Deferred row above |
 | Product needs that Liquid cannot express, with measurements | Headless option, with its rendering, session, security and on-call costs |

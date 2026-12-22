@@ -61,6 +61,10 @@ The active newsletter, wholesale and contact forms use native Shopify handling. 
 
 Current classic account/customer templates and comment/cart-note controls use native platform behavior; an inactive legacy restriction can suppress theme-rendered content. Shopify-hosted account surfaces can bypass theme templates; do not assume theme settings govern them.
 
+## Assistant
+
+Theme settings > Assistant. It is off. It appears only when "Show the assistant" is ticked and a service address is entered; untick it to remove it from every page at once. Do not switch it on until the developer confirms the service is deployed and the privacy text is published. If the service stops, shoppers see "The assistant is not available right now" with a link to the Contact page, and shopping is unaffected.
+
 ## Privacy and localization
 
 Visitors use Shopify's native consent controls. The banner was configured across all 299 listed regions on 2026-09-24; on 2026-12-11 the admin showed it in 237 regions, and the difference has not been explained. Optional theme storage needs explicit consent and platform permission; withdrawal removes theme-owned optional keys. GPC/DNT deny optional analytics/marketing/sharing purposes in the theme. Network Intelligence remains enabled and app/platform processing has a separate merchant review.

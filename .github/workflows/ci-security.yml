@@ -54,9 +54,59 @@ jobs:
         run: >-
           pipx run --spec "semgrep==${SEMGREP_VERSION}" semgrep scan
           --error --disable-nosem --config p/security-audit --metrics=off
-          --disable-version-check assets scripts
+          --disable-version-check assets scripts services/assistant/src
+
+      - name: Install locked test tools
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Check known vulnerabilities and licenses
+        run: |
+          npm audit --audit-level=high
+          npm audit --audit-level=high --prefix services/assistant
+          node scripts/ci/licenses.cjs
+
+      - name: Lint for correctness
+        run: npm run lint
 
       - name: Run offline regression tests
         env:
           GITLEAKS_BIN: ${{ runner.temp }}/gitleaks
         run: node --test tests/security/*.test.cjs
+
+  assistant:
+    name: Storefront assistant
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: node scripts/ci/toolchain.cjs >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+
+      - name: Install locked tools
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          npm ci --prefix services/assistant --no-audit --no-fund --ignore-scripts
+
+      - name: Type-check, build without deploying, and test the service
+        working-directory: services/assistant
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Test the panel in a browser
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:assistant

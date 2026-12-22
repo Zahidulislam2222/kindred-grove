@@ -4,13 +4,30 @@ This repository contains the published Kindred Grove Shopify theme, native conte
 
 ## Setup
 
-Use the versions in `scripts/config/toolchain.json`, install Git, then install the locked test dependencies:
+Until [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) is merged, current work is on the branch `feat/grove-journey-preview`; `main` is older and lacks most of the tests described here. Never push to `main` directly: its old workflow can write to the live theme.
+
+Install Git and the versions in `scripts/config/toolchain.json`:
 
 ```sh
+npm install --global "@shopify/cli@4.8.1"
+gitleaks version   # from https://github.com/gitleaks/gitleaks/releases, on PATH or named by GITLEAKS_BIN
+pipx install bandit
+pipx install pre-commit
+pre-commit install
+```
+
+The commit hook also runs Semgrep. On Windows it runs inside the WSL distribution named in `scripts/config/precommit.json` (install it there with `pipx install semgrep==1.168.0`). If Semgrep cannot run, the commit is blocked on purpose.
+
+Then install the locked test packages:
+
+```sh
+git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
 npx playwright install chromium
 cp .env.example .env
 ```
+
+The offline tests, lint and `npm run test:assistant` need no `.env` and no store. Only tests against a real store do. The store address, theme IDs and visitor password come from the repository owner, privately. There is no offline preview of the whole shop.
 
 Fill only the inputs needed for the intended task. Load environment variables explicitly; `.env` is not automatically loaded by every CLI. See [CONFIGURATION.md](docs/CONFIGURATION.md) and [TESTING.md](docs/TESTING.md). Never put credential values into source, command arguments, screenshots or public logs.
 
@@ -31,6 +48,9 @@ Use a concise PR title and description explaining the resulting behavior, eviden
 
 ```sh
 node --test tests/security/*.test.cjs
+npm run lint
+node scripts/ci/licenses.cjs
+npm run test:assistant
 shopify theme check --fail-level=error
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/e2e --project=chromium
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/a11y --project=chromium
@@ -38,7 +58,7 @@ node --env-file=.env node_modules/@playwright/test/cli.js test tests/a11y --proj
 
 The browser commands require the explicitly configured target and, where applicable, password. Scanner tests require the pinned Gitleaks binary on `PATH` or via `GITLEAKS_BIN`. Tests must not submit real personal information, place orders or invoke paid services.
 
-The unbundled theme has no standalone JS/CSS lint, type-check or bundler-build scripts. Theme Check validates Liquid; it does not replace browser behavior or security review. Current warnings and actual results belong in the change report. Documentation-only changes need link/content/secret verification, not an invented runtime test result. Workflow changes need workflow-specific validation and must not be called hosted CI passes until run remotely.
+JavaScript lint exists; there is no CSS lint, no type check of theme files and no bundler build. [TESTING.md](docs/TESTING.md#which-gates-exist) gives the reasons. Theme Check validates Liquid; it does not replace browser behavior or security review. Current warnings and actual results belong in the change report. Documentation-only changes need link/content/secret verification, not an invented runtime test result. Workflow changes need workflow-specific validation and must not be called hosted CI passes until run remotely.
 
 ## Code conventions
 
@@ -54,7 +74,7 @@ The unbundled theme has no standalone JS/CSS lint, type-check or bundler-build s
 
 Current native protection check, 2026-10-08: main requires one approving review and linear history; no named status contexts are required. The current public refresh preserves these rules. Source publication uses the reviewed feature branch and existing PR; it does not bypass approval or deploy the theme. Documentation regressions now verify links/heading anchors, current access/backend descriptions and maintained project language. Include these checks in the full offline security suite.
 
-Local release workflow files currently fail closed before writes while reusable drift/parity automation is unfinished. The old default-branch production workflow still permits automatic live writes until the replacement is reviewed and merged; do not run it. The latest repository inspection found no required `main` status contexts and an inactive Gitleaks workflow; the checked-in branch-protection file is a reference, not evidence of enforcement.
+Local release workflow files currently fail closed before writes; releases follow the reviewed manual procedure in [OPERATIONS.md](docs/OPERATIONS.md#release-and-rollback-commands). The old default-branch production workflow still permits automatic live writes until the replacement is reviewed and merged; do not run it. The latest repository inspection found no required `main` status contexts and an inactive Gitleaks workflow; the checked-in branch-protection file is a reference, not evidence of enforcement.
 
 On 2026-09-24, [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) at source commit `078aae7` passed hosted [Security and config regression](https://github.com/Zahidulislam2222/kindred-grove/actions/runs/35937547220) and [Liquid linting](https://github.com/Zahidulislam2222/kindred-grove/actions/runs/35937547177). Main still requires one approving review; no status contexts are configured as required. Gitleaks remains disabled by inactivity remotely, with source/history/staged scans performed locally. No hosted browser or deployment run was invoked.
 

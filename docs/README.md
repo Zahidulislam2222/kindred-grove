@@ -33,5 +33,7 @@ Current release: published theme and seven native content pages, accessed throug
 - [007 Playwright](adr/007-playwright-for-e2e.md)
 - [008 Consent-gated feature assignments](adr/008-localstorage-feature-flags.md)
 - [009 Retired wholesale proxy](adr/009-retire-wholesale-admin-proxy.md)
+- [010 Native Inbox assistant trial, not kept](adr/010-storefront-assistant-native-inbox-trial.md)
+- [011 Custom read-only assistant](adr/011-custom-read-only-storefront-assistant.md)
 
 ADRs preserve decision context. Current implementation/status in the main engineering documents takes precedence over historical examples or proposed integrations. Client Google Docs/PDFs are maintained separately and are not part of public Git source. Private credentials, internal business documents and investigation logs are deliberately excluded.

@@ -42,7 +42,7 @@ Freeze only reviewed files into an immutable artifact with path/SHA-256 manifest
 
 Check both process exit status and Shopify's structured upload errors. This project observed an exit-zero response containing rejected files; success cannot be inferred from the exit code alone. Download the delivered files and require exact hashes, then exercise the real development content, market, cart, consent and navigation paths.
 
-The private Phase2delivery helper performed these steps for the current accepted artifact. It is not a portable public deployment product: reusable reviewed-artifact/drift/recovery automation remains a future milestone. Accordingly the checked-in deploy workflows fail closed before theme writes.
+**The commands for every step, including rollback, are in [OPERATIONS.md](OPERATIONS.md#release-and-rollback-commands).** Published release records are in [`docs/releases`](releases/2026-10-08.json). Uploads stay manual and need the owner's approval, so the checked-in deploy workflows fail closed before theme writes.
 
 Live publication needs a separate explicit decision for a concrete tested theme. GitHub merge does not authorize theme publication. Confirm payment/development storefront settings, product/legal/content readiness, monitoring, incident owner and rollback artifact first.
 

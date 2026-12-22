@@ -19,16 +19,19 @@ test('projection matches the documented 10k, 100k and 1M workload table', () => 
   assert.deepEqual(result.rows, [
     { activeVisitors: 10000, pagesPerSecond: 1000, staticEdgeRequestsPerSecond: 8000,
       staticMissesPerSecond: 400, cartWritesPerSecond: 50, checkoutStartsPerSecond: 10,
+      transferGigabitsPerSecond: 13.1072, assistantQuestionsPerSecond: 5, assistantMinutesUntilDailyLimit: 1.66666666667,
       burst: { pagesPerSecond: 3000, staticEdgeRequestsPerSecond: 24000,
-        staticMissesPerSecond: 1200, cartWritesPerSecond: 150, checkoutStartsPerSecond: 30 } },
+        staticMissesPerSecond: 1200, cartWritesPerSecond: 150, checkoutStartsPerSecond: 30, transferGigabitsPerSecond: 39.3216 } },
     { activeVisitors: 100000, pagesPerSecond: 10000, staticEdgeRequestsPerSecond: 80000,
       staticMissesPerSecond: 4000, cartWritesPerSecond: 500, checkoutStartsPerSecond: 100,
+      transferGigabitsPerSecond: 131.072, assistantQuestionsPerSecond: 50, assistantMinutesUntilDailyLimit: 0.166666666667,
       burst: { pagesPerSecond: 30000, staticEdgeRequestsPerSecond: 240000,
-        staticMissesPerSecond: 12000, cartWritesPerSecond: 1500, checkoutStartsPerSecond: 300 } },
+        staticMissesPerSecond: 12000, cartWritesPerSecond: 1500, checkoutStartsPerSecond: 300, transferGigabitsPerSecond: 393.216 } },
     { activeVisitors: 1000000, pagesPerSecond: 100000, staticEdgeRequestsPerSecond: 800000,
       staticMissesPerSecond: 40000, cartWritesPerSecond: 5000, checkoutStartsPerSecond: 1000,
+      transferGigabitsPerSecond: 1310.72, assistantQuestionsPerSecond: 500, assistantMinutesUntilDailyLimit: 0.0166666666667,
       burst: { pagesPerSecond: 300000, staticEdgeRequestsPerSecond: 2400000,
-        staticMissesPerSecond: 120000, cartWritesPerSecond: 15000, checkoutStartsPerSecond: 3000 } },
+        staticMissesPerSecond: 120000, cartWritesPerSecond: 15000, checkoutStartsPerSecond: 3000, transferGigabitsPerSecond: 3932.16 } },
   ]);
 });
 
@@ -95,12 +98,12 @@ test('tool rejects command-line target arguments before any server starts', () =
 
 test('bounded local synthetic run reports latency, throughput and closes its server', async () => {
   const config = structuredClone(loadScenarioConfig());
-  config.harness = { ...config.harness, requests: 24, concurrency: 4, requestTimeoutMs: 200, maxDurationMs: 2000 };
+  config.harness = { ...config.harness, requests: 24, concurrency: 4 };
   const result = await runLocalHarness(config);
   assert.equal(result.label, 'LOCAL_MOCK_NOT_SHOPIFY');
   assert.equal(result.workload.requestsAttempted, 24);
   assert.equal(result.results.successes, 24);
-  assert.equal(result.results.errors, 0);
+  assert.equal(result.results.errors, 0, JSON.stringify(result.results.errorReasons));
   assert.ok(result.results.peakInFlight > 0 && result.results.peakInFlight <= 4);
   assert.ok(result.results.throughputRequestsPerSecond > 0);
   assert.ok(result.results.latencyMs.p50 >= 0);
@@ -111,10 +114,11 @@ test('bounded local synthetic run reports latency, throughput and closes its ser
 
 test('synthetic failures and request timeouts are counted and cleaned up', async () => {
   const failing = structuredClone(loadScenarioConfig());
-  failing.harness = { ...failing.harness, requests: 10, concurrency: 2, requestTimeoutMs: 200, maxDurationMs: 2000, failEvery: 2 };
+  failing.harness = { ...failing.harness, requests: 10, concurrency: 2, failEvery: 2 };
   const failureResult = await runLocalHarness(failing);
   assert.equal(failureResult.results.successes, 5);
   assert.equal(failureResult.results.errors, 5);
+  assert.deepEqual(failureResult.results.errorReasons, { http_503: 5 });
   assert.equal(failureResult.results.serverClosed, true);
 
   const timingOut = structuredClone(loadScenarioConfig());
@@ -122,6 +126,7 @@ test('synthetic failures and request timeouts are counted and cleaned up', async
     maxDurationMs: 1000, syntheticDelayMs: 100 };
   const timeoutResult = await runLocalHarness(timingOut);
   assert.equal(timeoutResult.results.errors, 4);
+  assert.deepEqual(timeoutResult.results.errorReasons, { request_timeout: 4 });
   assert.equal(timeoutResult.results.serverClosed, true);
 });
 

@@ -6,6 +6,9 @@
     "staticCacheHitFraction": 0.95,
     "cartMutationsPerPageView": 0.05,
     "checkoutStartsPerPageView": 0.01,
+    "transferKilobytesPerPageView": 1600,
+    "assistantQuestionsPerPageView": 0.005,
+    "assistantDailyQuestionLimit": 500,
     "burstMultiplier": 3,
     "activeVisitors": [10000, 100000, 1000000]
   },

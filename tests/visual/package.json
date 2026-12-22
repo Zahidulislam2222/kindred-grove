@@ -1,0 +1,13 @@
+{
+  "name": "kindred-grove-visual-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional Percy visual comparison. Kept apart because its dependencies are large, often flagged by security audits, and need an external account. Nothing else uses it.",
+  "scripts": {
+    "test": "cd ../.. && node tests/visual/node_modules/@percy/cli/bin/run.cjs exec -- node node_modules/@playwright/test/cli.js test tests/visual --project=chromium"
+  },
+  "devDependencies": {
+    "@percy/cli": "1.33.2",
+    "@percy/playwright": "1.0.7"
+  }
+}

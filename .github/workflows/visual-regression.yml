@@ -39,7 +39,9 @@ jobs:
           cache: npm
 
       - name: Install locked test harness dependencies
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix tests/visual --no-audit --no-fund
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

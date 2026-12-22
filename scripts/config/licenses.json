@@ -1,0 +1,38 @@
+{
+  "note": "Development dependencies only. The shipping theme has no runtime dependencies; the assistant Worker bundles the entries listed in shipped.",
+  "lockfiles": [
+    "package-lock.json",
+    "services/assistant/package-lock.json",
+    "tests/visual/package-lock.json"
+  ],
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "Apache-2.0",
+    "BlueOak-1.0.0",
+    "CC0-1.0",
+    "CC-BY-4.0",
+    "Python-2.0",
+    "PSF-2.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "readByHand": {
+    "busboy@1.6.0": "MIT",
+    "streamsearch@1.1.0": "MIT"
+  },
+  "developmentOnly": {
+    "licenses": [
+      "MPL-2.0",
+      "LGPL-3.0-or-later"
+    ],
+    "reason": "Weak copyleft test and build tools (axe-core; the image library inside the local Workers runtime). They run on a developer's or CI machine, are not modified and are never distributed with the theme or the Worker."
+  },
+  "shipped": [
+    "@anthropic-ai/sdk"
+  ]
+}
