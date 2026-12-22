@@ -13,7 +13,8 @@ concurrency:
 jobs:
   e2e:
     name: Playwright golden paths (manual)
-    runs-on: ubuntu-latest
+    # Playwright 1.59 has no browser for newer Ubuntu images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout

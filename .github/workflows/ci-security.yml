@@ -75,7 +75,8 @@ jobs:
 
   assistant:
     name: Storefront assistant
-    runs-on: ubuntu-latest
+    # Playwright 1.59 has no browser for newer Ubuntu images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout

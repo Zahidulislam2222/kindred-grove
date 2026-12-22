@@ -13,7 +13,8 @@ concurrency:
 jobs:
   axe:
     name: axe-core via Playwright (manual)
-    runs-on: ubuntu-latest
+    # Playwright 1.59 has no browser for newer Ubuntu images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Checkout
