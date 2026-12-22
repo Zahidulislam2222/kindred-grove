@@ -1,3 +1,4 @@
+const { Liquid } = require('liquidjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -78,10 +79,13 @@ test('merchant JSON is carried in escaped template attributes, not executable sc
   assert.match(quiz, /<template data-kg-quiz-scoring data-json="\{\{ block\.settings\.scoring_json \| escape \}\}/);
   assert.doesNotMatch(layout, /__KG_FF_DEFS__|sentry\.io|web-vitals/);
   assert.doesNotMatch(read('assets/theme.js'), /Sentry|gtag|dataLayer|fetch\s*\(/);
-  const hostile = '</template><script>window.pwned=true<\/script><template>';
-  const escaped = hostile.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const decodedAttribute = escaped.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  assert.equal(JSON.parse(JSON.stringify(decodedAttribute)), hostile);
+  // Merchant text that tries to close the attribute and the template.
+  const hostile = '{"a":"\'\\"></template><img src=x onerror=alert(1)>&quot;"}';
+  const rendered = new Liquid().parseAndRenderSync('<template data-json="{{ value | escape }}"></template>', { value: hostile });
+  const attribute = /^<template data-json="([^"<>]*)"><\/template>$/.exec(rendered);
+  assert.ok(attribute, rendered);
+  const entities = { '&lt;': '<', '&gt;': '>', '&#34;': '"', '&quot;': '"', '&#39;': "'", '&amp;': '&' };
+  assert.equal(attribute[1].replace(/&(?:lt|gt|quot|amp|#34|#39);/g, (entity) => entities[entity]), hostile);
   assert.match(read('assets/pantry-quiz.js'), /JSON\.parse\(raw\)/);
   assert.match(read('assets/pantry-quiz.js'), /element\.dataset\.json \|\| element\.dataset\.config/);
 });
@@ -128,9 +132,9 @@ test('recently viewed clears on preference denial and only fetches same-origin p
       maxPendingCartWrites: 8, maxCartAddItems: 100, currency: 'USD', demoMode: false, groveProductMedia: {},
       cdnHosts: ['cdn.shopify.com'], messages: {
         search: { products: 'Products', pages: 'Pages', articles: 'Articles', collections: 'Collections', noResults: 'No results {query}' },
-        quickView: { loading: 'Loading', loadError: 'Error', addToCart: 'Add', added: 'Added', soldOut: 'Sold out', viewDetails: 'Details', cartStatusUnknown: 'Check cart' },
-        product: { addToCart: 'Add', added: 'Added', soldOut: 'Sold out', cartStatusUnknown: 'Check cart' },
-        cart: { statusUnknown: 'Check cart', statusError: 'Error', adding: 'Adding', added: 'Added', emptyTitle: 'Empty', emptyCta: 'Browse', quantity: 'Quantity', quantityControls: 'Quantity controls', decrease: 'Decrease', increase: 'Increase', remove: 'Remove {title}', freeShippingUnlocked: 'Unlocked', freeShippingRemaining: 'Add {amount} more', noteSaving: 'Saving', noteSaved: 'Saved', noteError: 'Error' },
+        quickView: { loading: 'Loading', loadError: 'Error', addToCart: 'Add', added: 'Added', soldOut: 'Sold out', viewDetails: 'Details', cartStatusUnknown: 'Check cart', cartNotAdded: 'Not added' },
+        product: { addToCart: 'Add', added: 'Added', soldOut: 'Sold out', cartStatusUnknown: 'Check cart', cartNotAdded: 'Not added' },
+        cart: { statusUnknown: 'Check cart', notAdded: 'Not added', statusError: 'Error', adding: 'Adding', added: 'Added', emptyTitle: 'Empty', emptyCta: 'Browse', quantity: 'Quantity', quantityControls: 'Quantity controls', decrease: 'Decrease', increase: 'Increase', remove: 'Remove {title}', freeShippingUnlocked: 'Unlocked', freeShippingRemaining: 'Add {amount} more', noteSaving: 'Saving', noteSaved: 'Saved', noteError: 'Error' },
         recommendations: { quickView: 'Quick view' },
         demo: { samplePrice: 'Sample price' },
       },

@@ -60,7 +60,7 @@ class KindredGroveRecommendations extends HTMLElement {
         return;
       }
       this.grid.innerHTML = products.map((p) => this._cardHTML(p)).join('');
-    } catch (err) {
+    } catch (_err) {
       if (generation === this._generation && this.isConnected) this.remove();
     }
   }

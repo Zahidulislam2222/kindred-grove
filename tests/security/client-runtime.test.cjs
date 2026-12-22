@@ -30,22 +30,24 @@ const config = {
   cdnHosts: ['cdn.shopify.com', 'kindred-grove.myshopify.com'],
   messages: {
     search: { products: 'Products', pages: 'Pages', articles: 'Articles', collections: 'Collections', noResults: 'No results for {query}.' },
-    quickView: { loading: 'Loading', loadError: 'Unavailable', addToCart: 'Add', added: 'Added', soldOut: 'Sold out', viewDetails: 'Details', cartStatusUnknown: 'Check cart' },
-    product: { addToCart: 'Add', added: 'Added', soldOut: 'Sold out', cartStatusUnknown: 'Check cart' },
-    cart: { statusUnknown: 'Check cart', statusError: 'Error', adding: 'Adding', added: 'Added', emptyTitle: 'Empty', emptyCta: 'Browse', quantity: 'Quantity', quantityControls: 'Quantity controls', decrease: 'Decrease', increase: 'Increase', remove: 'Remove {title}', freeShippingUnlocked: 'Unlocked', freeShippingRemaining: 'Add {amount} more', noteSaving: 'Saving', noteSaved: 'Saved', noteError: 'Error' },
+    quickView: { loading: 'Loading', loadError: 'Unavailable', addToCart: 'Add', added: 'Added', soldOut: 'Sold out', viewDetails: 'Details', cartStatusUnknown: 'Check cart', cartNotAdded: 'Not added' },
+    product: { addToCart: 'Add', added: 'Added', soldOut: 'Sold out', cartStatusUnknown: 'Check cart', cartNotAdded: 'Not added' },
+    cart: { statusUnknown: 'Check cart', notAdded: 'Not added', statusError: 'Error', adding: 'Adding', added: 'Added', emptyTitle: 'Empty', emptyCta: 'Browse', quantity: 'Quantity', quantityControls: 'Quantity controls', decrease: 'Decrease', increase: 'Increase', remove: 'Remove {title}', freeShippingUnlocked: 'Unlocked', freeShippingRemaining: 'Add {amount} more', noteSaving: 'Saving', noteSaved: 'Saved', noteError: 'Error' },
     recommendations: { quickView: 'Quick view' },
     demo: { samplePrice: 'Sample price' },
   },
 };
 
 function clientHarness(fetchImpl = async () => response('{}'), configValue = config) {
-  const document = { getElementById: () => ({ dataset: { config: JSON.stringify(configValue) } }) };
+  const events = [];
+  const document = { getElementById: () => ({ dataset: { config: JSON.stringify(configValue) } }), dispatchEvent: (event) => events.push(event.type) };
   const window = { location: { href: 'https://shop.example.test/ar/products/example', origin: 'https://shop.example.test' } };
   vm.runInNewContext(runtimeSource, {
     window, document, fetch: fetchImpl, URL, URLSearchParams, AbortController,
     TextEncoder, TextDecoder, setTimeout, clearTimeout, JSON, Number, Object,
-    Array, String, Error, RegExp,
+    Array, String, Error, RegExp, CustomEvent,
   });
+  clientHarness.events = events;
   return window.KGClient;
 }
 
@@ -313,6 +315,38 @@ test('cart coordinator rejects malformed cart snapshots and bounds queued writes
   release('active');
   assert.equal((await active).ok, true);
   assert.equal((await queued).ok, true);
+});
+
+test('a refusal by Shopify is reported as refused, every other failure stays unknown', async () => {
+  for (const [status, rejected] of [[422, true], [500, false], [429, false], [404, false]]) {
+    let calls = 0;
+    const client = clientHarness(async () => { calls += 1; return { ...response('{}'), ok: false, status }; });
+    const outcome = await client.mutateCart(() => client.requestJSON('/ar/cart/add.js', { method: 'POST', body: '{}' }), async () => cartSnapshot(0));
+    assert.deepEqual([outcome.ok, outcome.reconciled, outcome.rejected, calls], [false, true, rejected, 1], String(status));
+  }
+  const lost = await clientHarness().mutateCart(async () => { throw new TypeError('network'); }, async () => cartSnapshot(0));
+  assert.equal(lost.rejected, false);
+});
+
+test('an older configuration without the newer messages keeps the shop working', () => {
+  const older = structuredClone(config);
+  delete older.messages.product.cartNotAdded;
+  delete older.messages.quickView.cartNotAdded;
+  delete older.messages.cart.notAdded;
+  const client = clientHarness(undefined, older);
+  assert.equal(client.configValid, true);
+  assert.equal(client.config.messages.product.cartNotAdded, older.messages.product.cartStatusUnknown);
+  assert.equal(client.config.messages.cart.notAdded, older.messages.cart.statusUnknown);
+});
+
+test('reading the cart again tells the page that adding works, once', async () => {
+  const client = clientHarness();
+  await client.mutateCart(async () => { throw new Error('timeout'); }, async () => { throw new Error('offline'); });
+  assert.equal(client.cartWritesBlocked(), true);
+  assert.deepEqual(clientHarness.events, []);
+  await client.readCart(async () => cartSnapshot(0));
+  await client.readCart(async () => cartSnapshot(0));
+  assert.deepEqual(clientHarness.events, ['cart:writes-restored']);
 });
 
 test('malformed successful Shopify add payload is treated as uncertain and reconciled, not announced', async () => {

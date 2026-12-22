@@ -70,6 +70,7 @@ class KindredGroveProduct extends HTMLElement {
     super();
     this._onVariantChanged = this._onVariantChanged.bind(this);
     this._onFormSubmit = this._onFormSubmit.bind(this);
+    this._onWritesRestored = this._onWritesRestored.bind(this);
     this.submitting = false;
   }
 
@@ -77,12 +78,19 @@ class KindredGroveProduct extends HTMLElement {
     this.idInput = this.querySelector('[data-kg-variant-id]');
     this.form = this.querySelector('[data-kg-product-form]');
     document.addEventListener('variant:changed', this._onVariantChanged);
+    document.addEventListener('cart:writes-restored', this._onWritesRestored);
     if (this.form && window.KGClient?.configValid) this.form.addEventListener('submit', this._onFormSubmit);
   }
 
   disconnectedCallback() {
     document.removeEventListener('variant:changed', this._onVariantChanged);
+    document.removeEventListener('cart:writes-restored', this._onWritesRestored);
     if (this.form) this.form.removeEventListener('submit', this._onFormSubmit);
+  }
+
+  _onWritesRestored() {
+    const btn = this.form?.querySelector('[data-kg-atc-button]');
+    if (btn && !this.submitting && !btn.hasAttribute('aria-disabled')) btn.disabled = false;
   }
 
   _onVariantChanged(event) {
@@ -90,6 +98,7 @@ class KindredGroveProduct extends HTMLElement {
     if (!window.KGClient?.configValid || !variant || !/^\d+$/.test(String(variant.id))
       || !Number.isSafeInteger(Number(variant.price)) || Number(variant.price) < 0) return;
     this._currentVariant = variant;
+    this._clearError();
 
     if (this.idInput) this.idInput.value = variant.id;
 
@@ -158,6 +167,7 @@ class KindredGroveProduct extends HTMLElement {
     const id = this.form.querySelector('[data-kg-variant-id]')?.value;
     if (!/^\d+$/.test(String(id))) return;
     this.submitting = true;
+    this._clearError();
     const btn = this.form.querySelector('[data-kg-atc-button]');
     if (btn) {
       btn.classList.add('button--loading');
@@ -175,8 +185,9 @@ class KindredGroveProduct extends HTMLElement {
         window.KGClient.isAddedItems,
       );
       if (!outcome.ok) {
-        if (outcome.reconciled) document.dispatchEvent(new CustomEvent('cart:updated'));
-        this._showError(window.KGClient.config.messages.product.cartStatusUnknown);
+        if (outcome.reconciled) document.dispatchEvent(new CustomEvent('cart:updated', { detail: { failed: true } }));
+        const { cartNotAdded, cartStatusUnknown } = window.KGClient.config.messages.product;
+        this._showError(outcome.rejected ? cartNotAdded : cartStatusUnknown);
         if (btn && !outcome.reconciled) btn.disabled = true;
         return;
       }
@@ -184,10 +195,12 @@ class KindredGroveProduct extends HTMLElement {
 
       if (btn) {
         btn.classList.remove('button--loading');
-        btn.disabled = false;
         btn.removeAttribute('aria-busy');
+        const sameVariant = this.form.querySelector('[data-kg-variant-id]')?.value === String(id);
+        // The shopper may have chosen a sold-out option while waiting.
+        if (!btn.hasAttribute('aria-disabled')) btn.disabled = false;
         const label = btn.querySelector('.kg-atc__label');
-        if (label) {
+        if (label && sameVariant) {
           const originalLabel = label.cloneNode(true);
           label.textContent = window.KGClient.config.messages.product.added;
           setTimeout(() => {
@@ -196,10 +209,10 @@ class KindredGroveProduct extends HTMLElement {
           }, window.KGClient.limits.productAddedResetMs);
         }
       }
-    } catch (err) {
+    } catch (_err) {
       if (btn) {
         btn.classList.remove('button--loading');
-        btn.disabled = false;
+        if (!btn.hasAttribute('aria-disabled')) btn.disabled = false;
         btn.removeAttribute('aria-busy');
       }
       this._showError(window.KGClient?.config?.messages?.product?.cartStatusUnknown || '');
@@ -209,6 +222,11 @@ class KindredGroveProduct extends HTMLElement {
       if (btn && !window.KGClient?.cartWritesBlocked() && !btn.hasAttribute('aria-disabled')) btn.disabled = false;
       btn?.removeAttribute('aria-busy');
     }
+  }
+
+  /** An old failure must not stand beside a newer result. */
+  _clearError() {
+    this.querySelector('[data-kg-atc-error]')?.remove();
   }
 
   _showError(message) {

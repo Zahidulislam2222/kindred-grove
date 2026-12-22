@@ -42,6 +42,12 @@
     recommendations: ['quickView'],
     demo: ['samplePrice'],
   };
+  // Added after the first release, so an older config without them must keep
+  // the shop working: the older, more general message is shown instead.
+  for (const [section, key, older] of [['quickView', 'cartNotAdded', 'cartStatusUnknown'], ['product', 'cartNotAdded', 'cartStatusUnknown'], ['cart', 'notAdded', 'statusUnknown']]) {
+    const texts = config?.messages?.[section];
+    if (isRecord(texts) && (typeof texts[key] !== 'string' || !texts[key])) texts[key] = texts[older];
+  }
   const messagesValid = isRecord(config?.messages) && Object.entries(requiredMessages).every(([section, keys]) => (
     isRecord(config.messages[section]) && keys.every((key) => typeof config.messages[section][key] === 'string' && config.messages[section][key].length > 0)
   ));
@@ -112,9 +118,10 @@
     return error;
   }
 
-  function abortWithReason(controller, message) {
+  function abortWithReason(controller, message, status = 0) {
     controller.abort();
     const error = new Error(message);
+    error.status = status;
     error.preserveAbortReason = true;
     throw error;
   }
@@ -178,7 +185,7 @@
         redirect: 'error',
       });
       if (controller.signal.aborted) throw abortError();
-      if (!response.ok) abortWithReason(controller, `Request failed (${response.status}).`);
+      if (!response.ok) abortWithReason(controller, `Request failed (${response.status}).`, response.status);
       const contentType = response.headers?.get('content-type') || '';
       // Shopify's documented JSON endpoints can respond with text/javascript.
       // Permit it only on the known cart, product, predictive-search, and
@@ -232,6 +239,9 @@
   // write is never replayed: first read the cart while the queue is held. If
   // that reconciliation also fails, later writes remain blocked until a new
   // successful cart read establishes current state.
+  // Shopify answers 422 when it refuses a cart change, for example because the
+  // item is sold out. Every other failure leaves the outcome unknown.
+  const CART_REFUSED_STATUS = 422;
   let cartQueue = Promise.resolve();
   let cartWritesBlocked = false;
   let cartQueueGeneration = 0;
@@ -268,30 +278,31 @@
     cartQueue = result.then(() => undefined, () => undefined);
     return result;
   }
+  // `sent: false` means the change never left the browser, so sending it later is not a repeat.
   function mutateCart(write, readFreshCart, validateResponse = null) {
     if (typeof write !== 'function' || typeof readFreshCart !== 'function') {
-      return Promise.resolve({ ok: false, reconciled: false, blocked: true });
+      return Promise.resolve({ ok: false, reconciled: false, blocked: true, sent: false });
     }
     if (cartWritesBlocked || pendingCartOperations >= limits.maxPendingCartWrites) {
-      return Promise.resolve({ ok: false, reconciled: false, blocked: true });
+      return Promise.resolve({ ok: false, reconciled: false, blocked: true, sent: false });
     }
     const generation = cartQueueGeneration;
     pendingCartOperations += 1;
     return enqueueCartOperation(async () => {
       pendingCartOperations = Math.max(0, pendingCartOperations - 1);
-      if (generation !== cartQueueGeneration || cartWritesBlocked) return { ok: false, reconciled: false, blocked: true };
+      if (generation !== cartQueueGeneration || cartWritesBlocked) return { ok: false, reconciled: false, blocked: true, sent: false };
       try {
         const data = await write();
         if (typeof validateResponse === 'function' && !validateResponse(data)) throw new Error('Cart write response was invalid.');
         return { ok: true, data };
-      } catch (_writeError) {
+      } catch (writeError) {
         cartWritesBlocked = true;
         cartQueueGeneration += 1;
         try {
           const cart = await readFreshCart();
           if (!validCartSnapshot(cart)) throw new Error('Cart snapshot was invalid.');
           cartWritesBlocked = false;
-          return { ok: false, reconciled: true, cart };
+          return { ok: false, reconciled: true, rejected: writeError?.status === CART_REFUSED_STATUS, cart };
         } catch (_readError) {
           return { ok: false, reconciled: false, blocked: true };
         }
@@ -306,7 +317,9 @@
       pendingCartOperations = Math.max(0, pendingCartOperations - 1);
       const cart = await readFreshCart();
       if (!validCartSnapshot(cart)) throw new Error('Cart snapshot was invalid.');
+      const restored = cartWritesBlocked;
       cartWritesBlocked = false;
+      if (restored) document.dispatchEvent(new CustomEvent('cart:writes-restored'));
       return cart;
     });
   }
