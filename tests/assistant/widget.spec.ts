@@ -196,6 +196,8 @@ test('removing and re-adding the element does not double its behaviour', async (
   await page.evaluate(() => { const element = document.querySelector('kg-assistant')!; const parent = element.parentElement!; element.remove(); parent.append(element); });
   await page.locator('[data-assistant-launcher]').click();
   await ask(page, 'hi');
+  // The empty reply appears before the question is sent, so wait for the answer itself.
+  await expect(replies(page)).toContainText('Hello.');
   await expect(replies(page)).toHaveCount(1);
   expect(seen).toHaveLength(1);
 });
