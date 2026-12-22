@@ -155,12 +155,12 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 | Queues, events, outbox, webhooks | Not applicable | No asynchronous project work. Trigger: webhook or background processing, under the [admission criteria](BACKEND.md#future-integration-admission-criteria) |
 | Kubernetes, containers | Not applicable | Nothing to orchestrate |
 | Microservices | Not applicable | One theme artifact and one small optional Worker; the store works without it |
-| Infrastructure as code | Written, not applied | `services/assistant/wrangler.jsonc` defines the assistant Worker and its counter storage; nothing is provisioned. One hand-managed DNS record remains, with before/after inventory |
+| Infrastructure as code | Applied for testing | `services/assistant/wrangler.jsonc` defines the assistant Worker and its counter storage, and was used to deploy it on 2026-12-22. State lives with Cloudflare; the stored key is set separately. One hand-managed DNS record remains, with before/after inventory |
 | CDN and public caching | Platform-managed | Theme controls asset weight and cacheable markup only |
 | Compatibility of contracts | Applicable | Theme settings, section/block schemas, locale keys and the client-config payload are the contracts; changes stay backward compatible with saved merchant settings or ship with a migration note |
 | Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
 | Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
-| Handover verification | Unverified | Fresh-context setup and flow explanation planned in Phases 7 and 10 |
+| Handover verification | Verified with limit | A fresh-context reviewer followed the setup and explained the cart-write flow on 2026-12-22; no human developer has done it |
 | AI assistant | Deployed for testing, panel off (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); the deployed service passed its first checks |
 
 ## Source organization

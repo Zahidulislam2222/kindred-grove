@@ -34,7 +34,7 @@ The details above describe the custom theme only. They do not establish that eve
 
 ## Storefront assistant (built, switched off)
 
-No visitor can reach the assistant today: it is off in the theme, and its service is deployed for testing only. If it is switched on:
+Visitors cannot reach the assistant from the store today: it is off in the theme, and its service is deployed for testing only. The service itself has a public address, which is not published. If it is switched on:
 
 - A question and the recent messages of that chat go to a service on Cloudflare and from there to Anthropic, which writes the answer. Product search words go to Shopify, which hosts the store.
 - The panel says that it is AI, and that personal, health and payment details should not be shared. Nothing is sent before the visitor sends a question.
@@ -49,7 +49,7 @@ Draft of 2026-12-22, **not published and not legal advice**. It states only what
 >
 > When you send a question, that question and the recent messages of the same chat are passed through our service on Cloudflare to Anthropic, which writes the answer. If you ask about products, search words based on your question are sent to Shopify, which hosts our store. Please do not enter health, payment or other personal details.
 >
-> We do not store what you write. Your chat disappears when you close or reload the page. Our service records only technical figures, such as response time and cost, and a scrambled form of your network address, to prevent misuse. That form is deleted when the service is first used on a later day. Anthropic states that it deletes chat content within 30 days, with exceptions such as misuse or legal duties, and does not use it to train its models by default.
+> We do not store what you write. Your chat disappears when you close or reload the page. Our service records only technical figures, such as response time and cost, and a scrambled form of your network address, to prevent misuse. That form is deleted when the service is first used on a later day; our host's recovery copies can keep it for up to 30 days. Anthropic states that it deletes chat content within 30 days, with exceptions such as misuse or legal duties, and does not use it to train its models by default.
 >
 > These companies may process your message outside your country. [Legal basis, transfer safeguards and the store's legal name and address.] To use your privacy rights, contact us at [request address]. You can always use the Contact page instead of the assistant.
 
@@ -57,7 +57,7 @@ Decisions only the owner can make: the legal basis, whether Anthropic's and Clou
 
 ## Visitor choices and requests
 
-The visible **Your Privacy Choices** control opens Shopify’s native privacy choices. A visitor may change the choices offered there. Theme components react to the updated purpose state; on denial or withdrawal they remove only their own configured state where storage is available. Storage access can be blocked or fail, so deletion from browser storage is best-effort; the component fails closed when permission or storage is unavailable.
+The visible **Cookie preferences** control in the footer opens Shopify’s native privacy choices. A visitor may change the choices offered there. Theme components react to the updated purpose state; on denial or withdrawal they remove only their own configured state where storage is available. Storage access can be blocked or fail, so deletion from browser storage is best-effort; the component fails closed when permission or storage is unavailable.
 
 The theme does not itself provide a complete access, correction, deletion, portability, or appeal workflow. A live merchant must publish its own accurate privacy notice and designate working request channels. Shopify’s admin privacy-request tools and app/vendor request paths may be part of that process, but must be confirmed for the actual store. Do not promise that the theme has fulfilled a request merely because a browser key was removed.
 

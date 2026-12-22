@@ -119,8 +119,8 @@ flowchart LR
    Visitors are counted by a hash of their network address with a random value
    that is deleted, with the counts, when the next day's first question arrives.
    The host's own recovery snapshots of that storage can keep them for up to 30 days.
-   The provider key sits in a workspace with its own spend limit, and
-   automatic credit reload stays off, so the prepaid balance is a hard cap.
+   Automatic credit reload stays off, so the prepaid balance is a hard cap.
+   A spend limit on the provider's side is recommended and not yet set.
 9. **Privacy.** The provider receives the visitor's message and the bounded
    conversation, nothing else: no name, address, cookie or account data.
    The browser holds the conversation in memory and drops it on restart or
@@ -270,7 +270,9 @@ is recorded as not met, and the threshold file is unchanged.
 ## Deployed for testing, 2026-12-22
 
 Release `2026-12-22.10` runs on the owner's Cloudflare account, on the free plan.
-The address is kept privately, so that it is not found here and used up.
+The address is kept privately, so that it is not found here and used up. It is
+public all the same: a script can pretend to be the store, so anyone who learns
+the address can use up to the daily limit of 1 USD from the prepaid credit.
 
 | Check on the deployed service | Result |
 |---|---|
