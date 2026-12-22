@@ -52,3 +52,7 @@ Optional product UI now uses the reviewed bounded request/cancellation runtime. 
 5. Keep keyboard, reduced-motion and cart behavior passing alongside speed checks. Fast rendering does not excuse broken purchase behavior.
 
 [SCALABILITY.md](SCALABILITY.md) separates concurrency from throughput and documents local workload simulator observations. [OPERATIONS.md](OPERATIONS.md) defines the unmeasured 99% availability target and recovery gates. Neither a Lighthouse score nor a local workload simulator establishes Shopify capacity or uptime.
+
+## One hosted reading, 2026-12-22
+
+Homepage on the unpublished staging theme, one load in desktop Chrome on the maintainer's connection: first byte 0.6 s, largest paint 2.0 s, layout shift 0.002, about 6 MB transferred including the film. One load on one computer is not a comparison with the live theme, a phone result or field data.

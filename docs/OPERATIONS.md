@@ -1,6 +1,6 @@
 # Availability, incident response and recovery
 
-Status: 99% is a proposed per-path service objective. Probe and report tools exist and a local restore was rehearsed on 2026-12-22. Continuous monitoring, an accountable on-call rotation and a restore on Shopify are not yet in place or verified. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
+Status: 99% is a proposed per-path service objective. Probe and report tools exist and a local restore was rehearsed on 2026-12-22. A restore on an unpublished Shopify theme was timed the same day. Continuous monitoring and an accountable on-call rotation are not yet in place or verified. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
 
 This runbook describes future operating practice for the Shopify storefront. Shopify hosts core theme rendering, cart and checkout services; the merchant owns store configuration, commerce operations and provider relationships. The theme team can observe and reduce client-side failures, but cannot promise or directly repair Shopify platform availability. This document is not an SLA, staffed support commitment or claim of measured uptime.
 
@@ -148,7 +148,7 @@ A manifest is never overwritten.
 | Published theme against the October release record | Verified: 154 of 154 files identical, no drift |
 | Rebuild the published theme from its Git commit | Verified: 154 of 154 files identical |
 | Local restore: a copy was damaged (one file changed, one missing, one added), detected, restored and proven | Verified: 6 seconds of machine time on a developer computer |
-| Restore on an unpublished Shopify theme, timed against the 30-minute target | Unverified: needs the owner's approval for a remote write. The local time says nothing about upload, checks in a browser or human response |
+| Restore on an unpublished Shopify theme, timed against the 30-minute target | Verified 2026-12-22 on the staging theme: the October release was uploaded, downloaded again and proven identical (154 of 154 files) in 21 seconds of machine time; the newer version was then put back the same way (158 of 158). Not included: noticing the fault, deciding, and browser checks after the restore |
 
 Rehearse restoration on an unpublished theme: select the previous reviewed manifest, restore its files/settings, compare downloaded hashes, and rerun theme/cart/privacy/navigation smoke checks. Time the exercise from recovery declaration to verified restored behavior; compare with the proposed ≤30-minute target and update it honestly. Do not test data restoration by deleting, resetting or mutating live catalog, customer or order records.
 
