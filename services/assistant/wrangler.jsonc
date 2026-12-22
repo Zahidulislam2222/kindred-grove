@@ -1,0 +1,21 @@
+{
+  // Infrastructure for the storefront assistant (ADR 011). Deploying needs the owner's approval for that release.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kindred-grove-assistant",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": false }],
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "BudgetObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BudgetObject"] }],
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // ANTHROPIC_API_KEY is a secret: wrangler secret put ANTHROPIC_API_KEY
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ASSISTANT_ENABLED": "true",
+    "ALLOWED_ORIGINS": "https://kindred-grove.zahidul-islam.com,https://kindred-grove.myshopify.com",
+    "CATALOG_ORIGIN": "https://kindred-grove.myshopify.com"
+  }
+}

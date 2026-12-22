@@ -1,0 +1,87 @@
+{%- comment -%}
+  Storefront assistant (ADR 011). Hidden until assets/assistant.js validates the
+  configuration below, so visitors without JavaScript never see a dead control.
+  Limits must match services/assistant/config/assistant.config.json; a test
+  compares them.
+{%- endcomment -%}
+{%- capture assistant_host -%}{% render 'assistant-host' %}{%- endcapture -%}
+{%- if assistant_host != blank -%}
+{%- capture remaining_placeholder -%}{limit}{%- endcapture -%}
+{%- capture kg_assistant_config -%}
+{
+  "endpoint": {{ 'https://' | append: assistant_host | append: '/v1/chat' | json }},
+  "timeoutMs": 50000,
+  "maxMessageChars": 600,
+  "maxReplyChars": 2000,
+  "maxMessages": 12,
+  "maxRequestBytes": 8192,
+  "maxResponseBytes": 131072,
+  "pages": {
+    "our-story": { "url": {{ settings.storefront_story_page.url | json }}, "title": {{ settings.storefront_story_page.title | json }} },
+    "recipes": { "url": {{ settings.storefront_recipes_page.url | json }}, "title": {{ settings.storefront_recipes_page.title | json }} },
+    "faq": { "url": {{ settings.storefront_faq_page.url | json }}, "title": {{ settings.storefront_faq_page.title | json }} },
+    "contact": { "url": {{ settings.storefront_contact_page.url | json }}, "title": {{ settings.storefront_contact_page.title | json }} },
+    "shipping-and-returns": { "url": {{ settings.storefront_shipping_page.url | json }}, "title": {{ settings.storefront_shipping_page.title | json }} },
+    "quiz": { "url": {{ settings.storefront_quiz_page.url | json }}, "title": {{ settings.storefront_quiz_page.title | json }} },
+    "wholesale": { "url": {{ settings.storefront_wholesale_page.url | json }}, "title": {{ settings.storefront_wholesale_page.title | json }} }
+  },
+  "messages": {
+    "you": {{ 'assistant.you' | t | json }},
+    "assistant": {{ 'assistant.name' | t | json }},
+    "thinking": {{ 'assistant.thinking' | t | json }},
+    "lookingUp": {{ 'assistant.looking_up' | t | json }},
+    "stopped": {{ 'assistant.stopped' | t | json }},
+    "restarted": {{ 'assistant.restarted' | t | json }},
+    "empty": {{ 'assistant.empty' | t | json }},
+    "tooLong": {{ 'assistant.too_long' | t: limit: remaining_placeholder | json }},
+    "visitorLimit": {{ 'assistant.visitor_limit' | t | json }},
+    "cutShort": {{ 'assistant.cut_short' | t | json }},
+    "timeout": {{ 'assistant.timeout' | t | json }},
+    "declined": {{ 'assistant.declined' | t | json }},
+    "unavailable": {{ 'assistant.unavailable' | t | json }}
+  }
+}
+{%- endcapture -%}
+{{ 'assistant.css' | asset_url | stylesheet_tag }}
+<kg-assistant class="kg-assistant" data-config="{{ kg_assistant_config | strip | escape }}" hidden>
+  <button class="kg-assistant__launcher" type="button" data-assistant-launcher aria-expanded="false" aria-controls="kg-assistant-panel">
+    {% render 'icon', name: 'olive-branch', size: 20 %}
+    <span>{{ 'assistant.open' | t }}</span>
+  </button>
+  <section class="kg-assistant__panel" id="kg-assistant-panel" role="dialog" aria-labelledby="kg-assistant-title" aria-describedby="kg-assistant-notice" data-assistant-panel hidden>
+    <header class="kg-assistant__header">
+      <h2 class="kg-assistant__title" id="kg-assistant-title">{{ 'assistant.title' | t }}</h2>
+      <button class="kg-assistant__text-button" type="button" data-assistant-restart>{{ 'assistant.restart' | t }}</button>
+      <button class="kg-assistant__icon-button" type="button" data-assistant-close aria-label="{{ 'assistant.close' | t | escape }}">
+        {% render 'icon', name: 'close', size: 20 %}
+      </button>
+    </header>
+    <div class="kg-assistant__log" data-assistant-log role="region" aria-label="{{ 'assistant.conversation' | t | escape }}" tabindex="0">
+      <p class="kg-assistant__notice" id="kg-assistant-notice">
+        {{- 'assistant.notice' | t -}}
+        {%- if shop.privacy_policy.url != blank %} <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>{% endif -%}
+      </p>
+      <div class="kg-assistant__starters" data-assistant-starters role="group" aria-label="{{ 'assistant.starters' | t | escape }}">
+        <button class="kg-assistant__starter" type="button">{{ 'assistant.starter_products' | t }}</button>
+        <button class="kg-assistant__starter" type="button">{{ 'assistant.starter_delivery' | t }}</button>
+        <button class="kg-assistant__starter" type="button">{{ 'assistant.starter_recipes' | t }}</button>
+      </div>
+      <ol class="kg-assistant__messages" data-assistant-messages role="list"></ol>
+    </div>
+    <form class="kg-assistant__form" data-assistant-form novalidate>
+      <label class="kg-assistant__label" for="kg-assistant-input">{{ 'assistant.label' | t }}</label>
+      <textarea class="kg-assistant__input" id="kg-assistant-input" rows="2" dir="auto" autocomplete="off" aria-describedby="kg-assistant-error" data-assistant-input></textarea>
+      <p class="kg-assistant__error" id="kg-assistant-error" role="alert" data-assistant-error></p>
+      <div class="kg-assistant__actions">
+        {%- if settings.storefront_contact_page.url != blank -%}
+          <a class="kg-assistant__contact" href="{{ settings.storefront_contact_page.url }}">{{ 'assistant.contact' | t }}</a>
+        {%- endif -%}
+        <button class="kg-assistant__send" type="button" data-assistant-stop hidden>{{ 'assistant.stop' | t }}</button>
+        <button class="kg-assistant__send" type="submit" data-assistant-send>{{ 'assistant.send' | t }}</button>
+      </div>
+    </form>
+    <p class="visually-hidden" role="status" data-assistant-status></p>
+  </section>
+</kg-assistant>
+<script src="{{ 'assistant.js' | asset_url }}" defer></script>
+{%- endif -%}
