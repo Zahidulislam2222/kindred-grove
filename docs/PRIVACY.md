@@ -41,6 +41,20 @@ No visitor can reach the assistant today: it is off in the theme, and its servic
 - The chat is kept only in the open page. The service logs numbers such as time and cost, never message text. It keeps a short-lived, scrambled form of the visitor's network address to limit misuse.
 - The provider's own retention, regions and terms are in the [compliance research](COMPLIANCE-RESEARCH.md). They must be accepted by the store owner, and this page and the published privacy policy updated, before real visitors use it.
 
+### Draft wording for the store's privacy policy
+
+Draft of 2026-12-22, **not published and not legal advice**. It states only what the built assistant does. The store owner must supply the parts in brackets and have the text checked before the panel is shown to visitors.
+
+> **Our AI assistant.** Our store has an optional assistant that answers questions about our products and pages. You are talking to software, not a person, and it can make mistakes. For allergies and ingredients, always read the product label.
+>
+> When you send a question, that question and the recent messages of the same chat are passed through our service on Cloudflare to Anthropic, which writes the answer. If you ask about products, search words based on your question are sent to Shopify, which hosts our store. Please do not enter health, payment or other personal details.
+>
+> We do not store what you write. Your chat disappears when you close or reload the page. Our service records only technical figures, such as response time and cost, and a scrambled form of your network address, to prevent misuse. That form is deleted when the service is first used on a later day. Anthropic states that it deletes chat content within 30 days, with exceptions such as misuse or legal duties, and does not use it to train its models by default.
+>
+> These companies may process your message outside your country. [Legal basis, transfer safeguards and the store's legal name and address.] To use your privacy rights, contact us at [request address]. You can always use the Contact page instead of the assistant.
+
+Decisions only the owner can make: the legal basis, whether Anthropic's and Cloudflare's data terms are accepted for this store, which countries are served, and who answers privacy requests.
+
 ## Visitor choices and requests
 
 The visible **Your Privacy Choices** control opens Shopify’s native privacy choices. A visitor may change the choices offered there. Theme components react to the updated purpose state; on denial or withdrawal they remove only their own configured state where storage is available. Storage access can be blocked or fail, so deletion from browser storage is best-effort; the component fails closed when permission or storage is unavailable.

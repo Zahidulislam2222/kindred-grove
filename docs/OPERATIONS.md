@@ -37,7 +37,9 @@ Observed once on 2026-12-22 from the maintainer's computer: the password gate lo
 
 Alerts: `.github/workflows/availability.yml` runs `probe.cjs --watch` every 30 minutes on GitHub at no charge, and checks again a minute later before it fails. A failed run is the alert: GitHub emails the repository owner, who last edited the schedule, if their Actions notifications are on. It starts only when the file is on `main`. It checks that the locked store answers, not that shopping works; when the store opens, add `browsing` and `cart_read` to `watch` in the configuration.
 
-Not done: the schedule has not started, no alert has been received in a test, and there is no 30-day measurement, because the hosted check keeps no results. GitHub can start scheduled runs late and stops them after 60 days without repository activity.
+Alert test, 2026-12-22: the check was made to fail on purpose on the pull request. It failed twice, a minute apart, at 13:13:16 UTC, and GitHub's email was in the owner's inbox at 13:13:36. Triage from that email: open the run, read the printed `category` (here `password_gate` where `store_content` was expected), compare it with the accepted category in `scripts/availability/config.json` and with the Shopify status page, then act on the runbook below. The cause was the changed setting, so the setting was restored and the next check passed.
+
+Not done: the schedule has not started and there is no 30-day measurement, because the hosted check keeps no results. GitHub can start scheduled runs late and stops them after 60 days without repository activity.
 
 ## Monitoring design and alert policy
 
