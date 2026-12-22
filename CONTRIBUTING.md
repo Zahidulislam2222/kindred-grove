@@ -23,7 +23,7 @@ Then install the locked test packages:
 ```sh
 git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
-npx playwright install chromium   # or set CHROMIUM_PATH to an installed Chromium
+npx playwright install chromium   # the assistant tests can use CHROMIUM_PATH instead
 cp .env.example .env
 ```
 
