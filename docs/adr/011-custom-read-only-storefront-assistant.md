@@ -283,6 +283,14 @@ The address is kept privately, so that it is not found here and used up.
 | Log lines | Numbers and outcome codes only, no visitor text |
 | Off switch, then on again | Off after 29 s; on again within about a minute, while old and new versions answered in turn |
 
+**Open fault.** In the first quarter hour, about 3 in 100 requests (47 of 1,400
+in the counted series) got a "Page not found" from Cloudflare instead of
+reaching the service, without fading. All were measured from one place, through
+Cloudflare's Dhaka location, while Cloudflare listed Workers as "degraded
+performance". The cause is not established. Before the panel is switched on in
+any theme, repeat the measurement; if it persists, use a route on the store's own
+domain instead of the shared `workers.dev` address.
+
 The 27 fixed questions were also run directly through the provider with the
 owner's new key: 27 of 27, median 1.6 s, slowest 5.0 s, 0.12 USD, judged by the
 builder only. Not tested on the deployed service: the per-visitor and daily
