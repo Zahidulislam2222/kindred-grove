@@ -156,7 +156,7 @@ On 2026-09-24, [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8)
 
 Skips remain explicit: single-variant catalog, canonical Quiz and Wholesale pages returning 404, no article and Shopify-hosted account redirect. Alternate-template checks do not create merchant resources; Quiz used a feature override after native Accept. No screen-reader, complete browser zoom, legal compliance, platform capacity or continuous uptime claim follows from these results. The two hosted source checks above are verified separately; browser evidence remains the development run. The subsequent source/documentation handoff does not implement later engineering milestones.
 
-## Checks on the staging theme, 2026-12-22
+## Checks before publishing, 2026-12-22
 
 Done by hand in the owner's signed-in desktop Chrome, on the unpublished theme, because the scripted store suites would type the visitor password:
 
@@ -170,3 +170,16 @@ Done by hand in the owner's signed-in desktop Chrome, on the unpublished theme, 
 | Keyboard | See [manual checks](../tests/a11y/MANUAL-CHECKS.md) |
 
 Not covered: a phone or narrow window, other browsers, a screen reader, other markets and languages (Arabic is not switched on in the store), form submission and checkout.
+
+## Checks after publishing, 2026-12-22
+
+On the live theme, in desktop Chrome without a preview setting:
+
+| Check | Result |
+|---|---|
+| Files | 158 of 158 identical to the reviewed release |
+| Cart | 0 → 1 → 2, drawer opened, gift note saved by Shopify, cart cleared |
+| Pages | Every address linked from the header, footer and main pages answered without an error |
+| Assistant | Not shown, as intended |
+
+Automated totals for this release, on a fresh Windows clone: 152 offline, 112 browser and 49 service tests passed; lint, service types, licenses and the full-history secret scan passed; Theme Check reported 0 errors and 2 known warnings.

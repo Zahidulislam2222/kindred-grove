@@ -1,19 +1,20 @@
 # Documentation guide
 
-Documentation updated: 2026-10-08.
+Documentation updated: 2026-12-22.
 
 Start with the [project README](../README.md) for the delivered storefront and [build plan](../BUILD-PLAN.md) for acceptance and milestones. This collection serves clients, merchants and developers; it connects present implementation to a practical future growth plan.
 
-Current release: published theme and seven native content pages, accessed through the separately shared visitor password. Shopify manages the backend. Future commercial launch, 1M+ simultaneous users and 99% availability are qualified through the requirements and operating roadmap.
+Current release: the storefront published on 2026-12-22, reached through the separately shared visitor password, and a read-only assistant service that is deployed and tested but not yet open to visitors. Shopify manages the commerce backend. Commercial launch, 1M+ simultaneous visitors and 99% availability are targets with a written path in the requirements, scaling and operations documents.
 
 | Topic | Documents | What to find |
 |---|---|---|
-| Architecture and frontend | [Architecture](ARCHITECTURE.md), [design system](design-system/DESIGN-SYSTEM.md) | Rendering, native backend ownership, components, visual vocabulary |
+| Architecture and frontend | [Architecture](ARCHITECTURE.md), [design](../DESIGN.md), [design system](design-system/DESIGN-SYSTEM.md) | Rendering, native backend ownership, components, visual vocabulary |
 | Backend | [Service contracts](BACKEND.md) | APIs, platform ownership, side effects, privacy, inactive source and future integration admission |
 | Complete project requirements | [Readiness matrix](PROJECT-REQUIREMENTS.md) | Delivered capabilities, business/legal gates, accountable roles, acceptance and maintenance |
 | Setup and change ownership | [Contributing](../CONTRIBUTING.md), [configuration](CONFIGURATION.md) | Commands, settings, secrets, tool versions and runtime boundaries |
-| Security and data | [Security](SECURITY.md), [privacy](PRIVACY.md), [development storefront safety](STOREFRONT-ACCESS.md) | Threats, controls, consent, retention, platform responsibilities |
-| US/EU legal preparation | [Requirements register](COMPLIANCE-RESEARCH.md) | Triggers, primary sources, evidence owners, rights and launch requirements |
+| Storefront assistant | [Decision](adr/011-custom-read-only-storefront-assistant.md), [service guide](../services/assistant/README.md) | What it may do, evaluation results, limits, commands and the off switch |
+| Security and data | [Security](SECURITY.md), [privacy](PRIVACY.md), [storefront access](STOREFRONT-ACCESS.md), [reporting policy](../SECURITY.md) | Threats, controls, consent, retention, platform responsibilities |
+| US, Canada and EU legal preparation | [Requirements register](COMPLIANCE-RESEARCH.md) | Triggers, primary sources, evidence owners, rights and launch requirements |
 | Large traffic | [Scalability](SCALABILITY.md) | 10k/100k/1M+ concurrent visitors, workload model, bottlenecks and validation stages |
 | Availability and recovery | [Operations](OPERATIONS.md), [release](RELEASE.md) | 99% objective, indicators/error budget, incidents, backups, rollback and safe publication |
 | Quality | [Testing](TESTING.md), [accessibility](ACCESSIBILITY.md), [performance](PERFORMANCE.md), [defects](../DEFECT-LOG.md) | Actual checks, manual work, budgets and corrected failures |

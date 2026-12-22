@@ -1,8 +1,15 @@
 # Accessibility — Kindred Grove
 
-Documentation updated: 2026-10-08; dated observations below retain their original dates. Engineering target: **WCAG 2.2 AA**. Phase 2 is accepted for the reviewed development artifact; automated checks are not a complete accessibility assessment or legal certificate.
+Documentation updated: 2026-12-22; dated observations keep their dates. Engineering target: **WCAG 2.2 AA**. Automated checks are not a complete accessibility assessment or a legal certificate.
 
-## Current published evidence — 2026-10-08
+## Evidence for the current release — 2026-12-22
+
+- Eight whole pages (home and the seven content pages) pass the automated WCAG 2.2 A and AA rules in English and Arabic, on a desktop and a 360-pixel screen. They are the theme's own files rendered on a computer, without Shopify's own banner and checkout.
+- The assistant panel passes the same rules, works by keyboard and announces its answers through a status area. It was not tried with a screen reader.
+- On the real store, by keyboard in desktop Chrome: skip link, header focus, cart focus and Escape, and an FAQ answer. See the [manual checklist](../tests/a11y/MANUAL-CHECKS.md).
+- Fixed in this release: the Arabic wholesale page scrolled far sideways, and Arabic text used the wrong fonts.
+
+## October release — 2026-10-08
 
 All seven canonical content pages passed selected WCAG axe checks and responsive reflow at 1440/390/320 px. The authenticated browser suite passed 55 cases plus a native search/mobile-axe check 1/1; cart, memory-only quiz, consent, keyboard/header/reduced-motion and no-JavaScript flows were exercised. The published theme has 154-file hash parity. Complete manual/assistive-technology review remains open.
 
@@ -26,7 +33,7 @@ Earlier desktop/mobile visual checks covered 1440/390 px. A 200% root-font-size 
 
 Excluded markup still matters to the visitor and requires separate review; these exclusions do not establish platform accessibility. Shopify-hosted account/checkout surfaces are also outside the theme scan. Native consent choices were functionally exercised, which is different from a full accessibility audit of that interface.
 
-The accessibility workflow is manual and requires configured preview credentials; missing prerequisites fail preflight. Hosted execution and required merge checks have not been verified. There is no current claim that axe runs on every PR.
+The accessibility workflow is manual and requires configured preview credentials; missing prerequisites fail preflight. Hosted execution and required merge checks have not been verified. On pull requests, axe runs only on the locally rendered pages and the assistant panel, not on the real store.
 
 ## Remaining manual checks
 

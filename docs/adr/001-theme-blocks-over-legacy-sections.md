@@ -16,7 +16,7 @@ Each page layout is hard-coded into `sections/*.liquid` files. Merchants can reo
 **Theme Blocks pattern** (Horizon-era, 2024 GA, 2026 default):
 Introduced alongside Shopify's Horizon theme and promoted across the 2024–2026 Developer Experience roadmap. Content is composed from `blocks/*.liquid` primitives that nest **up to eight levels deep** inside static sections, app blocks, and other blocks. Blocks are reusable, schema-driven, and editable by the merchant with true nesting (merchant can put a button block inside a card block inside a column block inside a section, all in the theme editor). This is the pattern Shopify itself is building future themes on and is the implicit expectation when a 2026 agency client says "custom Shopify theme".
 
-The choice is exclusive at architecture time — mixing both is possible but produces an inconsistent merchant experience and undermines the portfolio story.
+The choice is exclusive at architecture time — mixing both is possible but produces an inconsistent merchant experience and weakens the design.
 
 ## Decision
 
@@ -27,7 +27,7 @@ The choice is exclusive at architecture time — mixing both is possible but pro
 ### Positive
 
 - **Merchant experience:** Kindred Grove's future staff can compose any layout in the theme editor without a developer. A new promo block, a reordered hero, a Ramadan countdown — all merchant-editable without a PR.
-- **Agency signal:** Theme Blocks is the 2026 gold standard. Showing up with Theme Blocks on the portfolio distinguishes the work from the majority of Shopify freelancers still shipping Dawn-era themes.
+- **Current platform model:** Theme Blocks keeps the theme on Shopify's current model instead of the older one.
 - **Reusability:** A `button` block is written once and composes inside card, hero, modal, feature, banner — anywhere. No copy-paste variants.
 - **Schema-driven settings:** Each block owns its settings schema. Setting-set reuse is clean.
 - **Horizon-aligned:** If Shopify ships a new layout primitive on Horizon, Kindred Grove inherits it with a minor version bump.
@@ -45,12 +45,11 @@ The choice is exclusive at architecture time — mixing both is possible but pro
 
 ## Alternatives considered
 
-1. **Stay on Dawn-era Sections** — rejected. Would undersell the portfolio; merchant experience is measurably worse; doesn't match Anderson Collaborative's 2026 client expectations.
+1. **Stay on Dawn-era Sections** — rejected. The merchant's editing experience is worse, and the older model limits reuse.
 2. **Hybrid (Sections for layout, Blocks within)** — rejected. Inconsistent merchant experience; partial Theme Blocks adoption signals "didn't commit to the new architecture" rather than "chose deliberately".
-3. **Hydrogen / headless** — rejected as Phase 1 scope (see `docs/SOW.md` §4). Hydrogen is the Phase 2 migration target and is a separate ADR when we get there.
+3. **Hydrogen / headless** — rejected as Phase 1 scope. Hydrogen is the Phase 2 migration target and is a separate ADR when we get there.
 
 ## References
 
 - Shopify Dev docs: Theme Blocks architecture overview (queried via `@shopify/dev-mcp`)
 - Shopify Horizon theme repository (Shopify's reference implementation)
-- Plan source: `PROJECT_PLAN.md:86-93` and §8 "AI workflow" differentiator framing.

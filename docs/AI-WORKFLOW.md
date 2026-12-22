@@ -1,6 +1,6 @@
 # AI-assisted engineering workflow
 
-Kindred Grove uses an architecture/review agent and bounded implementation agents with explicit file ownership. The user requested Astra/root for planning and Luna for labor. The public value is the reviewable source, actual test evidence and maintained engineering decisions; model names do not replace those controls.
+Updated 2026-12-22. Kindred Grove is built with AI coding assistants under the maintainer's direction: one assistant plans and integrates, and a separate one that did not write the change reviews it. The public value is the reviewable source, actual test evidence and maintained engineering decisions; model names do not replace those controls.
 
 ## Delivery loop
 
@@ -19,6 +19,8 @@ Kindred Grove uses an architecture/review agent and bounded implementation agent
 | Quiz configuration selector and translated JSON escaping did not match actual markup | Component-local configuration lookup and context-specific escaping | Five-question/result/reload flow and active axe passed |
 | Product reference-price label overflowed a narrow viewport | historical restricted-mode wrapping at narrow widths after measuring the actual overflow | Reflow checks at320/370/371/390/1440px |
 | Shopify CLI returned exit0 while reporting rejected files in JSON | Inspect structured errors and pull/hash every delivered file | Exact150/150local/artifact/developmentparity |
+| A gift-note fix resent an older text over a newer one | Keep only the newest text; ignore results of older saves | Found by the independent reviewer; five new browser tests fail on the old code |
+| A fresh Windows clone broke two tests and the rollback rebuild | One line-ending rule and a corrected command | Handover test from a clean copy: 152 of 152 tests, 154 of 154 files |
 
 Detailed escaped defects are in [DEFECT-LOG.md](../DEFECT-LOG.md). The current accepted evidence is recorded in [TESTING.md](TESTING.md).
 

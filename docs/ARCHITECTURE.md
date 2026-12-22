@@ -1,12 +1,12 @@
 # Storefront architecture
 
-Reviewed 2026-12-11 (revision 4; phase references follow the ten-phase serial build plan). This revision adds the release classification, quality objectives, data ownership, critical flows, a capability applicability register, decision triggers and the planned assistant design. It describes no new shipped behavior: the published theme is the October artifact, and its live parity has not been rechecked since 2026-10-08. Statuses use Verified, Failed, Unverified, Deferred and Not applicable as defined in the [build plan](../BUILD-PLAN.md#status-vocabulary).
+Reviewed 2026-12-22. The published theme is the release of 2026-12-22, and its live files match the reviewed record. Statuses use Verified, Failed, Unverified, Deferred and Not applicable as defined in the [build plan](../BUILD-PLAN.md#status-vocabulary).
 
 ## Release classification and constraints
 
 | Item | Value |
 |---|---|
-| Release type | `demo`: a review release on a Shopify dev store. Not a pilot, not production |
+| Release type | Review release on a Shopify development store. Commercial production is a separate, later step |
 | Platform limits | Always password protected; no real transactions; cannot become a production store or be transferred to a client ([Shopify dev stores](https://shopify.dev/docs/apps/build/stores/development-stores)) |
 | Users | Reviewers with the shared storefront password; the maintainer as operator. No real customers are expected and the store cannot take real orders; this is not a measured count, because the native forms are enabled |
 | Critical journeys | Browse and search → product → cart add/change/remove → checkout navigation (no order); consent accept/decline/withdraw; pantry quiz; contact and wholesale forms |
@@ -14,13 +14,13 @@ Reviewed 2026-12-11 (revision 4; phase references follow the ten-phase serial bu
 | Cost boundary | Free and local tools and existing verified entitlements; any chargeable step stops for an explicit warning and confirmation |
 | Stack | Shopify Liquid with Theme Blocks, CSS custom-property tokens, vanilla Web Components without a bundler, Shopify CLI, Playwright and Node test runner, GitHub Actions; tool versions are pinned in `scripts/config/toolchain.json` |
 
-## Current storefront composition — 2026-10-08
+## Storefront composition
 
 The connected domain reaches Shopify’s required visitor-password page. After entering the separately shared storefront password, visitors see the published reviewed storefront. Seven native Shopify Pages supply Our Story, Recipes, FAQ, Contact, Shipping & Returns, Find Your Pantry and Wholesale. Maintained content lives in `content/storefront-pages.json`; writes update native resources after local review. Global native page pickers drive shared header/footer URLs and active-link semantics.
 
-The default page section supplies responsive editorial layouts and contact handling, with conditional static Theme Blocks for discovery and wholesale. The quiz is not experiment-gated. Search uses the native GET route, product cards and pagination; password rendering uses Shopify's native form. Native prices/forms/notes/checkout are enabled by the active configuration. Existing optional legacy guard code is inactive. No custom commerce backend or runtime dependency was added.
+The default page section supplies responsive editorial layouts and contact handling, with conditional static Theme Blocks for discovery and wholesale. The quiz is not experiment-gated. Search uses the native GET route, product cards and pagination; password rendering uses Shopify's native form. Native prices/forms/notes/checkout are enabled by the active configuration. Existing optional legacy guard code is inactive. No custom commerce backend or runtime dependency was added; the optional assistant is a separate service.
 
-The old live theme remains rollback material. Exact154-file parity and actual live browser checks are recorded in TESTING.md. Shopify's partner-development access restriction remains independent of theme publication.
+The October theme stays in the store as the way back. File parity and live browser checks are recorded in [the release guide](RELEASE.md). Shopify's visitor password is independent of theme publication.
 
 
 ## System boundaries
@@ -58,6 +58,10 @@ flowchart TB
   subgraph DNS[Cloudflare free zone]
     CN[One DNS-only CNAME]
   end
+  subgraph AS[Assistant service - operated by this project]
+    WK[Cloudflare Worker, read only]
+    DO[Daily counters]
+  end
   subgraph Dev[Maintainer workstation and GitHub]
     SRC[Reviewed source and manifests]
     CI[Hosted checks - no deploy credentials on pull requests]
@@ -67,11 +71,14 @@ flowchart TB
   WC --> AJ --> CK
   WC --> CP
   WC --> ST
+  WC -. only when the panel is on .-> WK
+  WK --> DO
+  WK --> MD[Claude model]
   SRC --> CI
   SRC --> CLI --> AD --> LQ
 ```
 
-Three identities cross these boundaries: an anonymous visitor session (Shopify cookie, cart token), the merchant/maintainer admin sign-in, and the theme deployment credential held only in the private environment and CI secrets. No project-operated server, database, cache or queue exists. A failure of Shopify, Cloudflare DNS or GitHub is a separate failure domain; only the theme artifact is recoverable by this project.
+Three identities cross these boundaries: an anonymous visitor session (Shopify cookie, cart token), the merchant/maintainer admin sign-in, and the theme deployment credential held only in the private environment and CI secrets. The assistant Worker, with its small counter store, is the only service this project operates; it has its own stored provider key. A failure of Shopify, Cloudflare DNS or GitHub is a separate failure domain; only the theme artifact is recoverable by this project.
 
 ## Data ownership and consistency
 
@@ -135,12 +142,12 @@ All objectives are proposals until an owner accepts them and measurement exists.
 
 | Objective | Target | Status | Owner / closing phase |
 |---|---|---|---|
-| Availability per path (browsing, cart, checkout navigation) | 99% good events over a rolling 30 days; 432 minutes continuous-time allowance | Unverified: no continuous monitor | Maintainer; Phase 6 |
-| Latency indicator | Threshold set from the Phase 4 baseline, kept separate from availability | Unverified | Maintainer; Phases 4 and 6 |
-| Theme recovery time (RTO) | 30 minutes or less | Unverified: not rehearsed | Maintainer; Phase 7 |
-| Theme recovery point (RPO) | Last reviewed deployed artifact | Verified for the October release by manifest and parity; Unverified since | Maintainer; Phase 7 |
+| Availability per path (browsing, cart, checkout navigation) | 99% good events over a rolling 30 days; 432 minutes continuous-time allowance | Unverified: a scheduled check raises an alert but keeps no 30-day figure | Maintainer; roadmap stage D |
+| Latency indicator | Kept separate from availability; lab budgets exist | Unverified with real visitors | Maintainer; roadmap stage D |
+| Theme recovery time (RTO) | 30 minutes or less | Verified for the restore itself, about 20 seconds of machine time, twice; noticing and deciding are not included | Maintainer |
+| Theme recovery point (RPO) | Last reviewed deployed artifact | Verified for the October and December releases by file hashes | Maintainer |
 | Catalog, order and customer recovery | Platform and merchant process | Not applicable to the theme | Merchant |
-| Performance budgets | Recorded in [PERFORMANCE.md](PERFORMANCE.md) | Unverified: measurement pending | Maintainer; Phase 4 |
+| Performance budgets | Recorded in [PERFORMANCE.md](PERFORMANCE.md) | Lab: paint and layout targets met, two warning levels slightly exceeded; real visitors Unverified | Maintainer |
 | Accessibility | WCAG 2.2 AA | Automated and selected manual checks Verified; assistive-technology review Unverified | Maintainer; Phase 9 |
 | Error-budget response | Pause risky releases while the budget is exhausted | Deferred until measurement exists; consequence: no budget-based release control | Maintainer; Phase 6 |
 
@@ -158,8 +165,8 @@ Request time, size and retry limits have one owner each in [CONFIGURATION.md](CO
 | Infrastructure as code | Applied for testing | `services/assistant/wrangler.jsonc` defines the assistant Worker and its counter storage, and was used to deploy it on 2026-12-22. State lives with Cloudflare; the stored key is set separately. One hand-managed DNS record remains, with before/after inventory |
 | CDN and public caching | Platform-managed | Theme controls asset weight and cacheable markup only |
 | Compatibility of contracts | Applicable | Theme settings, section/block schemas, locale keys and the client-config payload are the contracts; changes stay backward compatible with saved merchant settings or ship with a migration note |
-| Health, logs, metrics, traces, alerts | Deferred | No monitor is active; consequence: outages are found manually. Owner: maintainer; Phase 6 |
-| Backups and restore | Applicable to the theme only | Source, manifests and remote snapshots exist; timed restore is Unverified until Phase 7 |
+| Health, logs, metrics, traces, alerts | Partly in place | A scheduled check emails the owner when the store stops answering; the assistant logs numbers without message text. No dashboard, stored history or on-call rota. Owner: maintainer; roadmap stage D |
+| Backups and restore | Applicable to the theme only | Source, release records and store snapshots exist; restore rehearsed and timed |
 | Handover verification | Verified with limit | On 2026-12-22 an AI agent set the project up from a fresh clone using the documents, ran every check that needs no store, and explained the cart-write flow. It found seven gaps in the instructions, since corrected. It had the project's agent rules in view, and no human developer has done it |
 | AI assistant | Deployed for testing, panel off (2026-12-22) | Service in `services/assistant/`, panel in `assets/assistant.js`; the real model met every answer threshold from the maintainer's computer ([ADR-011](adr/011-custom-read-only-storefront-assistant.md)); the deployed service passed its first checks |
 

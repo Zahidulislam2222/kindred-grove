@@ -1,6 +1,6 @@
 # Privacy in the Kindred Grove storefront
 
-**Current-state documentation review: 2026-10-08; services table updated 2026-12-11** · **Scope: theme-owned behavior; original observation dates remain explicit**
+**Documentation review: 2026-12-22 (assistant section); services table updated 2026-12-11** · **Scope: theme-owned behavior; original observation dates remain explicit**
 
 This page explains what the custom theme does with visitor information and where its control ends. It is implementation documentation, not a substitute for the merchant’s privacy notice or a determination of which laws apply. The development storefront’s actual data practices, vendor settings, and the merchant’s identity and contact details must be verified before commercial use.
 
@@ -49,7 +49,7 @@ Draft of 2026-12-22, **not published and not legal advice**. It states only what
 >
 > When you send a question, that question and the recent messages of the same chat are passed through our service on Cloudflare to Anthropic, which writes the answer. If you ask about products, search words based on your question are sent to Shopify, which hosts our store. Please do not enter health, payment or other personal details.
 >
-> We do not store what you write. Your chat disappears when you close or reload the page. Our service records only technical figures, such as response time and cost, and a scrambled form of your network address, to prevent misuse. That form is deleted when the service is first used on a later day; our host's recovery copies can keep it for up to 30 days. Anthropic states that it deletes chat content within 30 days, with exceptions such as misuse or legal duties, and does not use it to train its models by default.
+> We do not store what you write. Your chat disappears when you close or reload the page. Our service records only technical figures, such as response time and cost, and a scrambled form of your network address, to prevent misuse. That form is deleted when the service is first used on a later day; our host's recovery copies can keep it for up to 30 days. Anthropic states that it keeps chat content for 30 days for safety, longer if it is flagged for misuse or the law requires it, that its staff can read it only through a controlled and logged process, and that it does not use it to train its models by default.
 >
 > These companies may process your message outside your country. [Legal basis, transfer safeguards and the store's legal name and address.] To use your privacy rights, contact us at [request address]. You can always use the Contact page instead of the assistant.
 

@@ -1,7 +1,8 @@
 # Storefront assistant service
 
 A read-only Cloudflare Worker that answers shopper questions for the theme's
-assistant panel. Why it exists and what it may do: [ADR 011](../../docs/adr/011-custom-read-only-storefront-assistant.md).
+assistant panel. Status on 2026-12-22: deployed and tested, with the panel off in
+the store. Why it exists and what it may do: [ADR 011](../../docs/adr/011-custom-read-only-storefront-assistant.md).
 
 ## Commands
 
@@ -38,7 +39,8 @@ repeat the evaluation.
 read-only catalog. It is billed, so it refuses to start without `--confirm-cost`
 and stops at `--max-usd` (1 by default, and never more than the service's own
 daily budget). One full run costs about 0.10 USD with the default model. Answers
-are judged by a person afterwards.
+are scored afterwards against the fixed criteria; who scored each run is recorded
+in ADR 011.
 
 | Option | Values |
 |---|---|
@@ -63,8 +65,8 @@ npx wrangler deploy                                 # switches it on
 ```
 
 **Before the panel is switched on in any theme, ask the deployed service for a
-product.** Every test so far used Shopify's published example profile, because
-the service's own profile needs a public address. If Shopify refuses that
+product.** This passed on the deployed service on 2026-12-22; the local tests
+use Shopify's published example profile. Repeat it after each deployment. If Shopify refuses that
 profile, product questions get "cannot check products" and the log shows
 `toolError: catalog_rejected`. Switch the service off again in that case.
 

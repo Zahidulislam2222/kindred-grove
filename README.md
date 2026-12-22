@@ -1,108 +1,142 @@
 # Kindred Grove
 
-Documentation updated: 2026-10-08.
+A Shopify pantry storefront with a film-led homepage, native shopping, and a read-only AI shopping assistant service. Built and maintained by **Zahidul Islam**.
 
-Maintained by **Zahidul Islam**. [Published storefront](https://kindred-grove.zahidul-islam.com) · [Current release PR](https://github.com/Zahidulislam2222/kindred-grove/pull/8) · [Full documentation](docs/README.md).
+[Live storefront](https://kindred-grove.zahidul-islam.com) · [Documentation](docs/README.md) · [Changelog](docs/CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
 
-Visitors enter the separately shared storefront password. Shopify explicitly supports giving this visitor password to reviewers; it must differ from the administrator's password and stays out of source, issues and public documents. This is the accepted current access model. [Access guide](docs/STOREFRONT-ACCESS.md).
+[![Security and config checks](https://github.com/Zahidulislam2222/kindred-grove/actions/workflows/ci-security.yml/badge.svg?branch=main)](https://github.com/Zahidulislam2222/kindred-grove/actions/workflows/ci-security.yml)
+[![Theme Check](https://github.com/Zahidulislam2222/kindred-grove/actions/workflows/theme-check.yml/badge.svg?branch=main)](https://github.com/Zahidulislam2222/kindred-grove/actions/workflows/theme-check.yml)
 
-A Shopify pantry storefront with a cinematic, scroll-synchronized homepage, warm cream/terracotta styling, merchant-editable content and native shopping and enquiry flows. Built with Liquid, CSS and vanilla JavaScript Web Components; Shopify provides catalog, cart, hosted rendering and checkout services.
+Updated: 2026-12-22.
 
-**Current delivery, 2026-10-08:** The theme and seven native content pages are published on the existing Shopify development store, with verified shopping and form controls behind its password gate. **Public launch is incomplete:** anonymous visitors to [kindred-grove.zahidul-islam.com](https://kindred-grove.zahidul-islam.com) see Shopify’s enforced password page. The domain and SSL are connected. Authenticated verification passed 56 browser checks; this does not prove public access. [Shopify’s dev-store restrictions](https://shopify.dev/docs/apps/build/stores/development-stores) prohibit removing the gate or converting a dev store to production. Public commerce requires an eligible production store and a separately reviewed migration.
+## Current release
 
-## Experience and verified behavior
+The storefront was published on 2026-12-22 and all 158 live files match the reviewed release. All ten phases of the [build plan](BUILD-PLAN.md) are closed, each with its limits written beside it.
 
-- Cinematic hero with left-side copy changing with the film's chapters in both scroll directions; pause and reduced-motion behavior.
-- Header hides during downward scrolling and returns when scrolling up, focusing navigation, or opening a menu/dialog.
-- Product and collection browsing, pantry interactions, quick view and a native Shopify cart drawer with quantity and removal controls.
-- Native prices, cart, checkout controls, contact, wholesale and newsletter forms. Real-order processing remains restricted by the Shopify development-store plan.
-- Our Story, Recipes, FAQ, Contact, Shipping & Returns, Find Your Pantry and Wholesale pages with shared navigation.
-- Native consent controls, purpose-gated optional storage and a memory-only pantry quiz. Theme telemetry loaders are removed.
-- Responsive layouts, keyboard/focus behavior, mobile navigation without JavaScript and English/Arabic locale source.
+| Part | State |
+|---|---|
+| Storefront theme and seven content pages | Live |
+| Cart, search, quiz, privacy choices | Live. The cart was checked in a real browser after publishing; search, quiz and privacy choices were checked on the same files before it |
+| AI assistant service | Deployed and tested; its panel is not yet open to visitors |
+| Uptime check with email alert | Alert delivery proven; runs every 30 minutes from `main` |
+| Release recovery | Restored and proven twice, about 20 seconds of machine time each |
 
-The offline suite had 152 tests on 2026-12-22, all passing. Historical Phase 2 evidence: **95/95 security/configuration tests**, **41 browser passes, 0 failures, 5 documented skips**, separate Quiz/Wholesale functional **2/2** and active axe **2/2**, and **150/150 exact local/artifact/development file hashes**. Theme Check reported **0 errors and 2 existing warnings**. See [testing](docs/TESTING.md) for scope, skips and manual checks still needed.
+**Access.** The store runs on a Shopify development store, which Shopify always protects with a visitor password and which does not take real orders. The password is shared directly with reviewers; see the [access guide](docs/STOREFRONT-ACCESS.md). Selling to the public needs an eligible production store and the merchant's own business facts, listed in [project requirements](docs/PROJECT-REQUIREMENTS.md).
 
-Canonical Quiz and Wholesale pages are now configured; their native resources are separate from theme templates. No test article is configured. Shopify-hosted accounts, checkout and app processing remain platform boundaries. The checkout extension is a [legacy, unsupported reference implementation](extensions/checkout-trust-badges/README.md), not a delivered checkout feature.
+## Before and after
 
-## Architecture and backend
+| Area | October 2026 release | December 2026 release |
+|---|---|---|
+| Homepage film, first picture on a slow phone | 32.4 s: the whole file was downloaded first | **4.4 s:** the film streams |
+| Largest paint on a slow phone | 4.18 s | **2.44 s** (target 2.5 s) |
+| A product Shopify refuses | "We could not confirm" | The shopper is told it was not added |
+| A gift note typed while the cart is busy | Could be lost | The newest version is saved; it can still be lost if the shopper leaves while it is saving |
+| Help for shoppers | Pages and forms | A tested assistant service: 27 of 27 fixed questions met the bar |
+| Automated tests | 98 offline tests | **152 offline, 112 browser and 49 service tests** |
+| Release recovery | Written procedure | Rehearsed and timed |
+| Uptime alert | Not available | Email received 20 seconds after a planned failure |
+
+Speed figures are lab measurements on one computer with a simulated phone and network ([performance](docs/PERFORMANCE.md)). Test counts are from 2026-12-22 ([testing](docs/TESTING.md)).
+
+## What shoppers get
+
+- A homepage film whose text follows its chapters in both scroll directions, with a pause control and a still version for reduced motion.
+- Product and collection pages, quick view, search, a cart drawer and a cart page, using Shopify's own prices and stock.
+- Our Story, Recipes, FAQ, Contact, Shipping & Returns, Find Your Pantry and Wholesale pages.
+- Shopify's native cookie choices. Optional storage stays off until the visitor allows it.
+- Keyboard support, layouts down to 320 pixels, and navigation that works without JavaScript. English and Arabic text is included; the store currently shows English.
+
+## Architecture
 
 ```mermaid
 flowchart LR
     Visitor --> Theme[Liquid storefront and Web Components]
-    Theme --> CDN[Shopify CDN: public assets]
-    Theme --> Cart[Shopify Ajax: visitor cart]
-    Theme --> Privacy[Shopify native consent]
+    Theme --> CDN[Shopify CDN]
+    Theme --> Cart[Shopify cart]
+    Theme --> Privacy[Shopify consent]
     Cart --> Checkout[Shopify hosted checkout]
-    Merchant[Merchant configuration and catalog] --> Theme
-    Source[Reviewed source and tests] --> Preview[Development verification]
-    Preview --> Release[Separate controlled live release]
+    Merchant[Merchant settings and catalog] --> Theme
+    Theme -. panel, off by default .-> Assistant[Assistant service on Cloudflare]
+    Assistant --> Catalog[Shopify read-only catalog]
+    Assistant --> Model[Claude model]
 ```
 
-This repository includes the frontend, Liquid server-rendered templates, test/CI tooling, a projected-capacity model and the retired wholesale Worker source. There is no separate project database or active custom commerce server. The Worker returns HTTP 410 without Admin API side effects; the seed script validates offline example data and rejects remote writes. See [architecture](docs/ARCHITECTURE.md) and [ADR 009](docs/adr/009-retire-wholesale-admin-proxy.md).
+- **Frontend:** Liquid Theme Blocks, CSS tokens and vanilla Web Components. No bundler and no runtime dependencies.
+- **Commerce backend:** Shopify owns the catalog, stock, cart, forms, checkout and hosting.
+- **Assistant backend:** one small [Cloudflare Worker](services/assistant/README.md). It can read products and maintained page text. It cannot change a cart, an order or an account, and shopping works without it.
 
-## Future scale and reliability
+More: [architecture](docs/ARCHITECTURE.md), [backend contracts](docs/BACKEND.md), [decision records](docs/README.md#architecture-decisions).
 
-The engineering roadmap targets **10k → 100k → 1M+ simultaneous visitors** and a **99% rolling availability objective**. [Scalability](docs/SCALABILITY.md) gives workload equations, CDN/page/cart/checkout boundaries, bottlenecks, stage gates and conditional backend designs. [Operations](docs/OPERATIONS.md) defines SLIs, error budgets, monitoring, response, recovery and rollback. These documents describe how to qualify each stage, including platform capacity confirmation and representative testing.
+## Scale and reliability
 
-The current free/local work introduces no paid service. Future infrastructure and platform entitlements are decisions to price and approve at the relevant stage. A native Shopify architecture is retained until measured requirements justify another service or a headless migration.
+The engineering targets are **10,000 → 100,000 → 1,000,000+ simultaneous visitors** and **99% availability over 30 days**. These are design targets with a written path to prove each stage. They are not measured results: Shopify runs the storefront servers, so each stage also needs Shopify's own confirmation.
+
+- [Scalability](docs/SCALABILITY.md): traffic model, bottlenecks, stage gates and the conditions for adding services.
+- [Operations](docs/OPERATIONS.md): availability indicators, error budget, alerts, incidents, release and rollback commands.
+- [Roadmap](docs/ROADMAP.md): what comes next and what each step must prove.
+
+## Security, privacy and law
+
+- [Security](docs/SECURITY.md): trust boundaries, controls, scans and remaining work. Report a problem through the [security policy](SECURITY.md).
+- [Privacy](docs/PRIVACY.md): what is stored, why, and for how long.
+- [Legal requirements register](docs/COMPLIANCE-RESEARCH.md): United States, Canada and EU duties with official sources, owners and review dates. It is preparation, not legal advice or a certificate.
+- [Accessibility](docs/ACCESSIBILITY.md): WCAG 2.2 AA is the target; checks done and still open are listed.
 
 ## Setup
 
-Until [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) is merged, current work is on the branch `feat/grove-journey-preview`; `main` is older and lacks most of the tests described here. Never push to `main` directly: its old workflow can write to the live theme.
-
-Use Git and the Node/Shopify CLI/scanner versions maintained in [`scripts/config/toolchain.json`](scripts/config/toolchain.json). [Contributing](CONTRIBUTING.md#setup) shows how to install them. The commands below are for Git Bash or another POSIX shell.
+You need Git, Node.js, the Shopify CLI and Gitleaks in the versions listed in [`toolchain.json`](scripts/config/toolchain.json). [Contributing](CONTRIBUTING.md#setup) shows how to install them. The commands are for Git Bash or another POSIX shell.
 
 ```sh
 git clone https://github.com/Zahidulislam2222/kindred-grove.git
 cd kindred-grove
-git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
 npx playwright install chromium   # the assistant tests can use CHROMIUM_PATH instead
 cp .env.example .env
 ```
 
-Configure the intended store, development theme, browser base/preview URL and optional storefront password in the ignored environment file. See [configuration ownership](docs/CONFIGURATION.md); do not paste credentials into commands or tracked files. The theme renders without npm runtime dependencies; npm installs the test harness.
+These checks need no store and no password:
 
 ```sh
-# Local source gates; Gitleaks must be available on PATH or GITLEAKS_BIN.
 node --test tests/security/*.test.cjs
 npm run lint
 shopify theme check --fail-level=error
+npm run test:assistant            # the real page and cart scripts in a browser
+```
 
-# The real page and cart scripts in a browser, without a store.
-npm run test:assistant
+Tests against a real store need its address, theme and visitor password in the ignored `.env` file:
 
-# Actual browser verification on an explicitly configured development target.
+```sh
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/e2e tests/a11y --project=chromium
 ```
 
-Use `shopify theme dev` only after explicitly configuring the intended store/theme and loading its environment: the watcher uploads edits automatically. For releases, freeze the reviewed artifact, compare remote state before writing, then pull and compare hashes. [Release guide](docs/RELEASE.md).
+`shopify theme dev` uploads every edit, so set the intended store and theme first. For releases, follow [the release guide](docs/RELEASE.md).
 
 ## Documentation
 
 | Need | Start here |
 |---|---|
-| Complete public documentation navigation | [Documentation index](docs/README.md) |
-| Source structure, service ownership and decisions | [Architecture](docs/ARCHITECTURE.md), [ADRs](docs/adr/001-theme-blocks-over-legacy-sections.md) |
-| Storefront assistant (deployed for testing, hidden in the store) | [Decision](docs/adr/011-custom-read-only-storefront-assistant.md), [service guide](services/assistant/README.md) |
-| Backend contracts, failures and future integrations | [Backend](docs/BACKEND.md) |
-| Full delivery, legal and operating requirements | [Project requirements](docs/PROJECT-REQUIREMENTS.md) |
-| Developer onboarding and configuration | [Contributing](CONTRIBUTING.md), [Configuration](docs/CONFIGURATION.md) |
-| Security, privacy and storefront controls | [Security](docs/SECURITY.md), [Privacy](docs/PRIVACY.md), [Storefront mode boundaries](docs/STOREFRONT-ACCESS.md) |
-| US/EU requirements and commercial launch prerequisites | [Compliance research](docs/COMPLIANCE-RESEARCH.md) |
-| Future 1M+ visitor architecture and 99% availability | [Scalability](docs/SCALABILITY.md), [Operations](docs/OPERATIONS.md) |
-| Performance and accessible interactions | [Performance](docs/PERFORMANCE.md), [Accessibility](docs/ACCESSIBILITY.md) |
-| Actual checks, known defects and publication | [Testing](docs/TESTING.md), [Defect log](DEFECT-LOG.md), [Release](docs/RELEASE.md) |
-| Merchant editing and truthful product content | [Merchant guide](docs/MERCHANT-GUIDE.md), [Media provenance](docs/MEDIA-PROVENANCE.md), [Metaobjects](docs/metaobjects/SCHEMAS.md) |
-| Milestones and maintenance | [Build plan](BUILD-PLAN.md), [Roadmap](docs/ROADMAP.md), [Changelog](docs/CHANGELOG.md) |
-| Responsible assisted development | [AI workflow](docs/AI-WORKFLOW.md), [Governance](docs/AI_GOVERNANCE.md) |
+| Everything, by topic | [Documentation index](docs/README.md) |
+| How it is built | [Architecture](docs/ARCHITECTURE.md), [Backend](docs/BACKEND.md), [Design](DESIGN.md) |
+| The assistant | [Decision](docs/adr/011-custom-read-only-storefront-assistant.md), [service guide](services/assistant/README.md) |
+| Developer setup and settings | [Contributing](CONTRIBUTING.md), [Configuration](docs/CONFIGURATION.md) |
+| Editing the store | [Merchant guide](docs/MERCHANT-GUIDE.md), [Metaobjects](docs/metaobjects/SCHEMAS.md) |
+| Security, privacy and law | [Security](docs/SECURITY.md), [Privacy](docs/PRIVACY.md), [Legal register](docs/COMPLIANCE-RESEARCH.md) |
+| Growth and uptime | [Scalability](docs/SCALABILITY.md), [Operations](docs/OPERATIONS.md), [Performance](docs/PERFORMANCE.md) |
+| Quality and history | [Testing](docs/TESTING.md), [Defect log](DEFECT-LOG.md), [Changelog](docs/CHANGELOG.md), [Release](docs/RELEASE.md) |
+| What must be true before selling | [Project requirements](docs/PROJECT-REQUIREMENTS.md) |
+| Assisted development | [Workflow](docs/AI-WORKFLOW.md), [Governance](docs/AI_GOVERNANCE.md) |
 
 ## Repository layout
 
-`layout`, `templates`, `sections`, `blocks` and `snippets` contain Liquid composition. `assets` contains styles, components and editorial media. `config` and `locales` own merchant settings and translated copy. `scripts` contains configuration, CI, offline catalog and capacity tools. `tests` contains committed automated regressions. `.github` contains workflow definitions. `extensions` contains the isolated legacy checkout example.
-
-Private recovery records, credentials, local research, browser artifacts and client document exports are excluded from the public repository. Public documentation is written for developers, merchants and clients, without access details or customer information.
+| Folder | Holds |
+|---|---|
+| `layout`, `templates`, `sections`, `blocks`, `snippets` | Liquid pages and components |
+| `assets` | Styles, Web Components and media |
+| `config`, `locales`, `content` | Settings, translations and maintained page text |
+| `services/assistant` | The assistant service, its tests and evaluation |
+| `scripts`, `tests`, `.github` | Release, capacity and availability tools, tests and hosted checks |
+| `extensions` | An older checkout example that is not in use |
 
 ## License and content rights
 
-Code is provided under [MIT](LICENSE), except where a component explicitly states otherwise. The extension reference implementation declares its own license status. Product facts, brand identity and third-party media are separate from the code license. Consult [media provenance](docs/MEDIA-PROVENANCE.md) before reuse; current imagery/video rights are not established by the presence of files in Git.
+Code is under the [MIT license](LICENSE) unless a component says otherwise. Product facts, brand identity and media are separate from the code license; check [media provenance](docs/MEDIA-PROVENANCE.md) before reusing images or film.

@@ -1,6 +1,6 @@
 # Storefront access and platform boundaries
 
-Updated: 2026-10-08. The published theme and seven native content pages use Shopify's native rendering. The current app-development store requires a storefront visitor password. The user accepts sharing that password for project review; it remains private and is not recorded in public source, issues or documentation.
+Updated: 2026-12-22. The published theme and seven content pages use Shopify's native rendering. The store is a Shopify development store, which requires a visitor password. The password is shared directly with reviewers and is not recorded in public source, issues or documentation.
 
 ## Sharing the website
 
@@ -8,9 +8,11 @@ Share the website URL and its separate visitor password directly with the intend
 
 Visitors enter the password before browsing. Protected store pages remain hidden from search engines. Public source and documentation are readable on GitHub without the storefront password. [Shopify password guidance](https://help.shopify.com/en/manual/online-store/themes/password-page).
 
-The current dev store cannot remove its password, show a custom password page, process real transactions, convert to production or transfer to a client. Theme CSS, DNS and theme publication cannot change those platform restrictions. An eligible production-store migration would need a separate merchant decision and explicit approval before any paid action. [Current dev-store rules](https://shopify.dev/docs/apps/build/stores/development-stores).
+A development store cannot remove its password, show a custom password page, process real transactions, convert to production or transfer to a client. Theme CSS, DNS and theme publication cannot change those platform restrictions. An eligible production-store migration would need a separate merchant decision and explicit approval before any paid action. [Current dev-store rules](https://shopify.dev/docs/apps/build/stores/development-stores).
 
 ## Active storefront behavior
+
+The assistant panel is switched off, so visitors do not see it and no message can be sent from the store.
 
 Native prices, cart, newsletter/contact/wholesale forms, cart notes and theme checkout controls are enabled in the current configuration. The pantry quiz is available independently of experiment assignments and keeps answers in page memory. Actual browser verification covers these controls; it does not establish real orders, payment readiness, inbox delivery, product provenance or legal approval. See [testing](TESTING.md), [backend contracts](BACKEND.md) and [project requirements](PROJECT-REQUIREMENTS.md).
 

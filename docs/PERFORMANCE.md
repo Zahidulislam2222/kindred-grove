@@ -1,6 +1,6 @@
 # Performance evidence and budgets
 
-Updated 2026-09-24. Current desktop/mobile Lighthouse scores and field Core Web Vitals have not been measured in this execution. The budgets below are configuration targets, not achieved results or enforced remote branch checks.
+Updated 2026-12-22. Lab comparisons and homepage readings on the real store are below. Lighthouse scores and Core Web Vitals from real visitors have not been measured. The budgets below are configuration targets, not achieved results or enforced remote branch checks.
 
 ## Configured targets
 
@@ -57,11 +57,11 @@ Optional product UI now uses the reviewed bounded request/cancellation runtime. 
 
 Homepage of the real store, desktop Chrome on the maintainer's fast connection, signed-in preview, United States market, five loads of the new theme and four of the live one, taken in turn. Most files were already in the browser's cache; the first load of each theme is listed apart.
 
-| | Live theme | Staging theme (this source) | Budget |
+| | October theme | December theme | Budget |
 |---|---|---|---|
 | First load: largest paint | 3.1 s, of which 1.5 s waiting for the server | 2.0 s, of which 0.6 s waiting | 2.5 s |
 | Later loads: largest paint, median | 0.76 s (3 loads) | 0.76 s (4 loads) | 2.5 s |
 | Layout shift | 0.002 | 0.002 | 0.10 |
 | Film | Downloaded whole by script, then kept in the cache | Requested by the player, 5.5 MB counted on each load | none set |
 
-On this connection the two themes are equally quick on later loads. One first load each is too few to call the staging theme faster. The film's advantage is on slow connections and is shown only in the local comparison above. The repeated film transfer counts against repeat visitors on metered connections and is an open point for the next media pass. Not measured on the real store: a phone, a slow connection, a visitor without the admin preview bar, or field data.
+On this connection the two themes are equally quick on later loads. One first load each is too few to call the December theme faster. The film's advantage is on slow connections and is shown only in the local comparison above. The repeated film transfer counts against repeat visitors on metered connections and is an open point for the next media pass. Not measured on the real store: a phone, a slow connection, a visitor without the admin preview bar, or field data.

@@ -1,6 +1,6 @@
 # Configuration boundaries
 
-Updated 2026-10-08. The published normal storefront adds native page ownership. Current live evidence:98/98regressions, 56 browser passes and 154/154 exact hashes. Historical Phase 2 was accepted on the development theme. This map describes the reviewed configuration owners and their deployment/browser evidence.
+Updated 2026-12-22. The October release added native page ownership; the December release added the assistant settings. Test and deployment results are in [testing](TESTING.md) and [release](RELEASE.md). This map describes the reviewed configuration owners and their deployment/browser evidence.
 
 ## Owners
 
@@ -69,7 +69,7 @@ The old Admin REST catalog writer is now an offline validator. Its default comma
 
 Unused future GA, Sentry, Klaviyo, review-app, headless and Cloudflare variables were removed from the active environment template. The optional 3D block now uses Shopify native media and feature APIs. It retains an inert template until activation, a static poster/failure message, and a configured loading deadline. Focused lifecycle tests and independent source review passed; no live 3D catalog or device/AR capability is claimed. Percy remains an optional, uninvoked historical integration; local Playwright screenshots are the free baseline.
 
-## Audit status
+## Audit status — 2026-09-24
 
 - Combined local security/configuration gate: 95/95 tests. Actual development browser gate: 41 passed, 0 failed, 5 documented skips; alternate Quiz/Wholesale flows 2/2 and active axe 2/2.
 - Offline catalog source review accepted the fixed offline path and legacy safeguards; root reran seed 5/5, including default and blocked apply.
