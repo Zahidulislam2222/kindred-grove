@@ -9,7 +9,7 @@
   "dataFolder": "availability-data",
   "origin": "https://kindred-grove.zahidul-islam.com",
   "indicators": {
-    "entry": { "path": "/password", "meaning": "The public password gate of the development store loads. This is not shopping.", "accept": "store_content" },
+    "entry": { "path": "/password", "meaning": "The public password gate of the development store loads. This is not shopping.", "accept": "password_gate" },
     "browsing": { "path": "/", "meaning": "A visitor sees real store content.", "accept": "store_content" },
     "cart_read": { "path": "/cart.js", "meaning": "The cart can be read. Adding and removing items is checked only by the browser suite.", "accept": "cart_json" }
   },
