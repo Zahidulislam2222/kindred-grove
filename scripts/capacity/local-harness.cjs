@@ -25,6 +25,10 @@ async function runLocalHarness(config = loadScenarioConfig()) {
   let serverRequestNumber = 0;
   const responseTimers = new Set();
   const server = http.createServer((request, response) => {
+    if (request.url === '/warm-up') {
+      response.end();
+      return;
+    }
     if (request.method !== 'GET' || request.url !== '/synthetic-work') {
       response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
       return;
@@ -47,11 +51,16 @@ async function runLocalHarness(config = loadScenarioConfig()) {
   let attempts = 0;
   let successes = 0;
   let errors = 0;
+  const errorReasons = {};
+  const countError = (reason) => {
+    errors += 1;
+    errorReasons[reason] = (errorReasons[reason] || 0) + 1;
+  };
   let inFlight = 0;
   let peakInFlight = 0;
   let deadlineReached = false;
   const controllers = new Set();
-  const started = performance.now();
+  let started = performance.now();
   let durationTimer;
   let serverClosed = false;
 
@@ -63,6 +72,10 @@ async function runLocalHarness(config = loadScenarioConfig()) {
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('Loopback server did not bind to an ephemeral TCP port');
     const localURL = `http://127.0.0.1:${address.port}/synthetic-work`;
+    // The first request in a process also loads Node's HTTP client (70-190 ms
+    // measured), which is not the workload. Do that before the clock starts.
+    await (await fetch(`http://127.0.0.1:${address.port}/warm-up`)).arrayBuffer();
+    started = performance.now();
     const deadline = started + settings.maxDurationMs;
     durationTimer = setTimeout(() => {
       deadlineReached = true;
@@ -87,9 +100,9 @@ async function runLocalHarness(config = loadScenarioConfig()) {
           });
           await response.arrayBuffer();
           if (response.status === 200) successes += 1;
-          else errors += 1;
-        } catch {
-          errors += 1;
+          else countError(`http_${response.status}`);
+        } catch (error) {
+          countError(controller.signal.aborted ? (deadlineReached ? 'run_deadline' : 'request_timeout') : error.cause?.code || error.name);
         } finally {
           clearTimeout(timeout);
           controllers.delete(controller);
@@ -132,6 +145,7 @@ async function runLocalHarness(config = loadScenarioConfig()) {
     results: {
       successes,
       errors,
+      errorReasons,
       peakInFlight,
       durationMs: Number(durationMs.toFixed(3)),
       throughputRequestsPerSecond: durationMs > 0 ? Number((attempts * 1000 / durationMs).toFixed(3)) : 0,

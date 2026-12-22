@@ -2,21 +2,26 @@
   "name": "kindred-grove-tests",
   "version": "0.1.0",
   "private": true,
-  "description": "Test harness for the Kindred Grove Shopify theme. Not a Node application — only hosts the Playwright + Percy dev dependencies and the test runners. The Shopify theme itself ships unbundled, no npm install required to render.",
+  "description": "Test harness for the Kindred Grove Shopify theme. Not a Node application: it hosts the Playwright, accessibility, Liquid and lint development tools. The Shopify theme itself ships unbundled, no npm install required to render.",
   "scripts": {
+    "lint": "eslint .",
+    "test:offline": "node --test tests/security/*.test.cjs",
+    "test:assistant": "playwright test -c playwright.assistant.config.ts",
     "test:e2e": "playwright test tests/e2e --project=chromium",
     "test:e2e:ui": "playwright test tests/e2e --ui --project=chromium",
-    "test:visual": "percy exec -- playwright test tests/visual --project=chromium",
+    "test:visual": "npm --prefix tests/visual run test",
     "test:a11y": "playwright test tests/a11y --project=chromium",
     "playwright:install": "playwright install --with-deps chromium"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.1",
-    "@playwright/test": "^1.49.0",
-    "@percy/cli": "^1.30.5",
-    "@percy/playwright": "^1.0.7"
+    "@axe-core/playwright": "4.11.2",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.59.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.1",
+    "liquidjs": "10.31.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   }
 }

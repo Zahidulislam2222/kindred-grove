@@ -48,11 +48,14 @@ The current free/local work introduces no paid service. Future infrastructure an
 
 ## Setup
 
-Use Git and the Node/Shopify CLI/scanner versions maintained in [`scripts/config/toolchain.json`](scripts/config/toolchain.json).
+Until [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) is merged, current work is on the branch `feat/grove-journey-preview`; `main` is older and lacks most of the tests described here. Never push to `main` directly: its old workflow can write to the live theme.
+
+Use Git and the Node/Shopify CLI/scanner versions maintained in [`scripts/config/toolchain.json`](scripts/config/toolchain.json). [Contributing](CONTRIBUTING.md#setup) shows how to install them. The commands below are for Git Bash or another POSIX shell.
 
 ```sh
 git clone https://github.com/Zahidulislam2222/kindred-grove.git
 cd kindred-grove
+git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
 npx playwright install chromium
 cp .env.example .env
@@ -63,7 +66,11 @@ Configure the intended store, development theme, browser base/preview URL and op
 ```sh
 # Local source gates; Gitleaks must be available on PATH or GITLEAKS_BIN.
 node --test tests/security/*.test.cjs
+npm run lint
 shopify theme check --fail-level=error
+
+# The real page and cart scripts in a browser, without a store.
+npm run test:assistant
 
 # Actual browser verification on an explicitly configured development target.
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/e2e tests/a11y --project=chromium
@@ -77,6 +84,7 @@ Use `shopify theme dev` only after explicitly configuring the intended store/the
 |---|---|
 | Complete public documentation navigation | [Documentation index](docs/README.md) |
 | Source structure, service ownership and decisions | [Architecture](docs/ARCHITECTURE.md), [ADRs](docs/adr/001-theme-blocks-over-legacy-sections.md) |
+| Storefront assistant (built, switched off, not deployed) | [Decision](docs/adr/011-custom-read-only-storefront-assistant.md), [service guide](services/assistant/README.md) |
 | Backend contracts, failures and future integrations | [Backend](docs/BACKEND.md) |
 | Full delivery, legal and operating requirements | [Project requirements](docs/PROJECT-REQUIREMENTS.md) |
 | Developer onboarding and configuration | [Contributing](CONTRIBUTING.md), [Configuration](docs/CONFIGURATION.md) |

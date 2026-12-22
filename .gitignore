@@ -78,3 +78,11 @@ manual-tests/
 
 # Client-facing document exports are maintained separately from public source.
 my-project-view/
+
+# Assistant service local state
+.wrangler/
+.dev.vars*
+services/assistant/eval/results/
+
+# Local availability observations
+availability-data/

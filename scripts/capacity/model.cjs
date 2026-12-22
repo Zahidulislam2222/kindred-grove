@@ -33,13 +33,17 @@ function ratio(value, name) {
 function validateModel(model) {
   requireExactKeys(model, [
     'secondsBetweenPageViews', 'staticRequestsPerPageView', 'staticCacheHitFraction',
-    'cartMutationsPerPageView', 'checkoutStartsPerPageView', 'burstMultiplier', 'activeVisitors',
+    'cartMutationsPerPageView', 'checkoutStartsPerPageView', 'transferKilobytesPerPageView',
+    'assistantQuestionsPerPageView', 'assistantDailyQuestionLimit', 'burstMultiplier', 'activeVisitors',
   ], 'model');
   positiveFinite(model.secondsBetweenPageViews, 'secondsBetweenPageViews');
   if (!Number.isSafeInteger(model.staticRequestsPerPageView) || model.staticRequestsPerPageView <= 0) {
     throw new RangeError('staticRequestsPerPageView must be a positive safe integer');
   }
   positiveFinite(model.burstMultiplier, 'burstMultiplier');
+  positiveFinite(model.transferKilobytesPerPageView, 'transferKilobytesPerPageView');
+  positiveFinite(model.assistantDailyQuestionLimit, 'assistantDailyQuestionLimit');
+  ratio(model.assistantQuestionsPerPageView, 'assistantQuestionsPerPageView');
   ratio(model.staticCacheHitFraction, 'staticCacheHitFraction');
   ratio(model.cartMutationsPerPageView, 'cartMutationsPerPageView');
   ratio(model.checkoutStartsPerPageView, 'checkoutStartsPerPageView');
@@ -102,7 +106,8 @@ function project(model) {
   validateModel(model);
   const { secondsBetweenPageViews: T, staticRequestsPerPageView: S,
     staticCacheHitFraction: H, cartMutationsPerPageView: A,
-    checkoutStartsPerPageView: K, burstMultiplier: B } = model;
+    checkoutStartsPerPageView: K, transferKilobytesPerPageView: M,
+    assistantQuestionsPerPageView: Q, assistantDailyQuestionLimit: L, burstMultiplier: B } = model;
   const rows = model.activeVisitors.map(C => {
     const finiteRate = (value, name) => {
       if (!Number.isFinite(value)) throw new RangeError(`Projected ${name} is outside the finite numeric range`);
@@ -113,6 +118,8 @@ function project(model) {
     const rawStaticMissesPerSecond = rawStaticEdgeRequestsPerSecond * (1 - H);
     const rawCartWritesPerSecond = rawPagesPerSecond * A;
     const rawCheckoutStartsPerSecond = rawPagesPerSecond * K;
+    const rawTransferGigabitsPerSecond = rawPagesPerSecond * M * 8192 / 1e9;
+    const rawAssistantQuestionsPerSecond = rawPagesPerSecond * Q;
     return {
       activeVisitors: C,
       pagesPerSecond: finiteRate(rawPagesPerSecond, 'pagesPerSecond'),
@@ -120,12 +127,17 @@ function project(model) {
       staticMissesPerSecond: finiteRate(rawStaticMissesPerSecond, 'staticMissesPerSecond'),
       cartWritesPerSecond: finiteRate(rawCartWritesPerSecond, 'cartWritesPerSecond'),
       checkoutStartsPerSecond: finiteRate(rawCheckoutStartsPerSecond, 'checkoutStartsPerSecond'),
+      transferGigabitsPerSecond: finiteRate(rawTransferGigabitsPerSecond, 'transferGigabitsPerSecond'),
+      assistantQuestionsPerSecond: finiteRate(rawAssistantQuestionsPerSecond, 'assistantQuestionsPerSecond'),
+      // How long the assistant's daily allowance lasts before it answers "unavailable".
+      assistantMinutesUntilDailyLimit: Q === 0 ? null : finiteRate(L / rawAssistantQuestionsPerSecond / 60, 'assistantMinutesUntilDailyLimit'),
       burst: {
         pagesPerSecond: finiteRate(rawPagesPerSecond * B, 'burst.pagesPerSecond'),
         staticEdgeRequestsPerSecond: finiteRate(rawStaticEdgeRequestsPerSecond * B, 'burst.staticEdgeRequestsPerSecond'),
         staticMissesPerSecond: finiteRate(rawStaticMissesPerSecond * B, 'burst.staticMissesPerSecond'),
         cartWritesPerSecond: finiteRate(rawCartWritesPerSecond * B, 'burst.cartWritesPerSecond'),
         checkoutStartsPerSecond: finiteRate(rawCheckoutStartsPerSecond * B, 'burst.checkoutStartsPerSecond'),
+        transferGigabitsPerSecond: finiteRate(rawTransferGigabitsPerSecond * B, 'burst.transferGigabitsPerSecond'),
       },
     };
   });

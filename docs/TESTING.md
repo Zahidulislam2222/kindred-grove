@@ -29,8 +29,42 @@ install its exact dependency tree with the committed lockfile:
 ```sh
 npm ci --no-audit --no-fund
 node --test tests/security/*.test.cjs
+npm run lint
+node scripts/ci/licenses.cjs
 shopify theme check --fail-level=error
 ```
+
+The assistant has its own locked packages. Nothing here contacts a paid service or deploys:
+
+```sh
+cd services/assistant
+npm ci --no-audit --no-fund
+npm run typecheck
+npm run build
+npm test
+cd ../..
+npx playwright install chromium
+npm run test:assistant
+```
+
+The same command checks eight whole pages (home and the seven content pages) in English and Arabic, on a desktop and a 360-pixel screen: automated WCAG 2.2 A/AA rules, missing translations, sideways scrolling and script errors. The pages are the theme's own files rendered on this computer, so checkout, search, collections and app markup are not covered, and automated rules do not replace a check with a screen reader.
+
+The assistant's answers are checked separately with the real model, which is billed. See the [service guide](../services/assistant/README.md#evaluation).
+
+### Which gates exist
+
+| Gate | Decision | Reason |
+|---|---|---|
+| JavaScript lint | Adopted (`npm run lint`) | Correctness rules only. Rules for style are left out, and each switched-off rule states why in `eslint.config.mjs` |
+| Type check | Adopted for the assistant service only | It handles money limits and untrusted input. Theme files carry no type annotations, so a checker would mostly report missing types; the behavior tests cover them |
+| CSS lint | Not applicable | Theme Check, the token rules in [DESIGN.md](../DESIGN.md) and browser tests cover the known risks; a CSS linter would add style rules nobody asked for |
+| Dependency licenses | Adopted | `scripts/config/licenses.json` lists what was reviewed; an unknown license fails |
+| Software inventory (SBOM) | On demand | `npm sbom --sbom-format cyclonedx` in the root and in `services/assistant`; both were produced on 2026-12-22 and are not committed because the lockfiles are the source |
+| Visual comparison (Percy) | Optional, separate package in `tests/visual` | Its dependencies had 18 known vulnerabilities on 2026-12-22, and it needs an external account |
+
+The commit gate looks for secrets in staged changes only, so before staging, scan the files themselves: `gitleaks dir <path> -c .gitleaks.toml --redact`.
+
+The commit gate scans changed files with Semgrep, and the hosted check scans `assets`, `scripts` and the assistant source with the same rule set. The hosted check has no Bandit step because the shipped code has no Python.
 
 The security suite uses Node's built-in test runner. The Gitleaks configuration
 regression test also requires Gitleaks 8.30.1 on `PATH` or `GITLEAKS_BIN` set to

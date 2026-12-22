@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — not uploaded to any theme
+
+- Added a read-only storefront assistant, off by default and not deployed ([ADR 011](adr/011-custom-read-only-storefront-assistant.md)).
+- The homepage film streams instead of downloading completely first; five homepage images are smaller.
+- When Shopify refuses an item, the shopper is told so instead of "we could not confirm", and the cart drawer no longer opens over that message. Old failure messages are cleared. Add buttons work again once the cart can be read after a failure.
+- Fixed the dash in tab titles, the apostrophe in the empty cart, and Arabic fonts.
+- The Shipping and Returns text no longer refers to a refund policy that is not published. The Arabic wholesale page no longer scrolls sideways.
+- Added lint, license and vulnerability checks, a release record tool, an availability probe with an error-budget report, and assistant tests in the hosted checks.
+- Moved the optional Percy comparison into its own package.
+
 ## 2026-10-08 — Public engineering documentation refresh
 
 - Reconciled published native storefront, seven-page routing, shared visitor-password access and Shopify-managed backend ownership across all READMEs and current guides.

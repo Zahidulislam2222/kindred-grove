@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic lab conditions on one computer. Results compare variants with each other; they are not field data and not a Shopify measurement.",
+  "runs": 3,
+  "settleMs": 1500,
+  "filmTimeoutMs": 45000,
+  "scrollSteps": 12,
+  "scrollStepMs": 120,
+  "profiles": {
+    "phone": { "width": 390, "height": 844, "scale": 2, "mobile": true, "cpuSlowdown": 4, "latencyMs": 150, "downKbps": 1638, "upKbps": 750 },
+    "desktop": { "width": 1440, "height": 900, "scale": 1, "mobile": false, "cpuSlowdown": 1, "latencyMs": 40, "downKbps": 10240, "upKbps": 10240 }
+  }
+}

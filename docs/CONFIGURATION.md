@@ -17,10 +17,16 @@ Updated 2026-10-08. The published normal storefront adds native page ownership. 
 | Quiz limits and maintained questions/personas | `snippets/quiz-config.liquid`, block settings and locales | Quiz validates data and keeps answers in component memory |
 | Consent API loading, owned storage keys and retention | `snippets/privacy-config.liquid` | Privacy adapter, feature flags, recently viewed and quiz; native Shopify consent remains authoritative |
 | Optional 3D feature name/version/timeout and copy | `snippets/model-viewer-config.liquid`, block settings | Native Shopify media adapter; inert model template, explicit activation, poster fallback |
+| Assistant on/off switch and service address | Theme settings, group "Assistant"; checked in `snippets/assistant-host.liquid` | Page policy and panel both read the checked host; off by default |
+| Assistant model, prices, budgets, timeouts and size limits | `services/assistant/config/assistant.config.json` | Worker; the panel's copies in `snippets/assistant.liquid` are compared with it by a test |
+| Assistant instructions and knowledge | `services/assistant/config/system-prompt.md`, `content/storefront-pages.json` | Built into one prompt; any change needs a new `release` value, pinned by a test |
+| Assistant deployment: origins, catalog store, off switch, storage | `services/assistant/wrangler.jsonc` | Validated in `services/assistant/src/config.js`; the provider key is a Worker secret, never a variable |
 | Browser test inputs | `scripts/config/test-config.cjs` | Validates environment inputs for Playwright and password fixtures |
 | Browser test timeouts/retries/workers | `scripts/config/test-defaults.json` | No duplicated defaults in runner/fixtures |
 | Tool versions and Gitleaks archive checksum | `scripts/config/toolchain.json` | CI toolchain helper; action revisions remain pinned at their workflow use sites |
 | Local pre-commit Semgrep gate: WSL distribution, executable, ruleset and time limit | `scripts/config/precommit.json` | `scripts/ci/run-local-semgrep.cjs`; the gate blocks the commit whenever Semgrep cannot run |
+| Availability target, probe interval, alert thresholds, budget responses | `scripts/availability/config.json` | Probe and report; the target address is fixed there, never a command argument |
+| Local performance lab conditions | `scripts/performance/profiles.json` | `scripts/performance/lab.cjs`; loopback only |
 | Capacity assumptions and loopback harness limits | `scripts/capacity/scenarios.json` | Model and local-only synthetic harness; no external target support |
 | Preserved legacy catalog | Maintained historical catalog JSON under `scripts/data/` | Offline validator only; source content is unverified and is not an active seed catalog |
 | CI credentials and target IDs | GitHub secrets/environment inputs | Workflow preflight and target validation; never values in source |
@@ -69,7 +75,7 @@ Unused future GA, Sentry, Klaviyo, review-app, headless and Cloudflare variables
 - Offline catalog source review accepted the fixed offline path and legacy safeguards; root reran seed 5/5, including default and blocked apply.
 - Toolchain pins and action-tag mappings were checked against official release sources earlier in this task; hosted security/configuration and Liquid checks passed for PR8/source078aae7; see TESTING.md for run links.
 - Independent cart/config, quiz/privacy and model source reviews passed after corrections. Public-source Gitleaks and Semgrep returned zero findings; the combined development theme has exact 150-file local/downloaded parity. Actual Phase 2 storefront acceptance passed within the documented route/platform scope.
-- Standalone JS/CSS lint, type-check and bundler-build scripts are absent. Report those gaps explicitly; native Liquid uses Shopify rendering and Theme Check.
+- JavaScript lint and the assistant service's type check exist; CSS lint, a type check of theme files and a bundler build do not. Report those gaps explicitly; native Liquid uses Shopify rendering and Theme Check.
 - Stable protocol syntax, schema.org vocabulary, HTML attributes, HTTP semantics and repository-relative package data locations are retained as named protocol/structure definitions. Changeable provider versions, timeout policy, content and deployment targets do not belong in feature control flow.
 
 See [SECURITY.md](SECURITY.md), [TESTING.md](TESTING.md) and [BUILD-PLAN.md](../BUILD-PLAN.md) for the remaining gates. The accepted audit covers inspected source/configuration and tested theme behavior; future changes and platform integration require renewed review.

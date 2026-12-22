@@ -10,3 +10,7 @@ node_modules/**
 .codex/**
 .playwright-mcp/**
 my-project-view/**
+services/**
+scripts/**
+manual-tests/**
+availability-data/**

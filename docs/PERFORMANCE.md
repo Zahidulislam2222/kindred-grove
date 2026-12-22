@@ -17,11 +17,29 @@ A desktop simulation does not establish mobile performance. TBT is a lab diagnos
 - Reduced-motion mode retains the poster and avoids loading the journey video. Failed media must preserve shopping access; these behaviors have dedicated browser cases.
 - Optional custom Sentry/Web Vitals loaders have been removed locally. There is no active theme RUM pipeline established by this work. Platform/app scripts remain separate.
 
-## Current media cost and constraints
+## Local lab comparison, 2026-12-22
 
-The local `grove-journey.mp4` is approximately 5.5 MiB on disk. Current playback fetches the entire file as a blob to work around the local Shopify media proxy's seekable-range behavior. This trades startup bytes and memory for deterministic seeking; it is not a proven optimum for low-bandwidth phones. Disk bytes are not an HTTP transfer measurement.
+`scripts/performance/lab.cjs` renders the theme's real layout, header, home section and assets on loopback and measures them in Chrome 159 with fixed network and processor limits (`scripts/performance/profiles.json`). Medians of three cold-cache runs, no consent banner, two products. **This is a local lab, not the Shopify-hosted page and not field data.** The hosted page is behind the store password, and a password page is not valid evidence, so the hosted measurement is still Unverified.
 
-Before public release, measure cold-cache transfer, first usable frame, LCP/CLS and memory on documented desktop/mobile profiles. Compare native CDN range playback against the blob approach on the actual hosted theme; retain the poster, pause control, reduced-motion behavior and failure recovery. Any recompression must preserve image quality and asset rights, with before/after sizes and visual inspection. Do not publish a new codec or native-player change without browser compatibility checks.
+| Measure | Phone before | Phone after | Desktop before | Desktop after | Budget |
+|---|---:|---:|---:|---:|---:|
+| Largest contentful paint | 4.18 s | **2.44 s** (2.35–2.74) | 0.91 s | 0.69 s | 2.5 s |
+| Layout shift | 0.00 | 0.00 | 0.002 | 0.002 | 0.1 |
+| Blocking time | 200 ms | 209 ms | 0 ms | 0 ms | 200 ms (warning) |
+| Film: first frame | 32.4 s | **4.4 s** | 5.5 s | 0.9 s | — |
+| Film: bytes in the test visit | 5.5 MB | 1.0 MB | 5.5 MB | 4.0 MB | — |
+| Images | 737 KB | 514 KB | 866 KB | 593 KB | 500 KB (warning) |
+| Film: catch-up after a fast scroll | 0.07 s, only after the full download | 1.0 s | 0.02 s | 0.25 s | — |
+
+Phone: 390×844, 4× slower processor, 1.6 Mbit/s, 150 ms delay. Desktop: 1440×900, 10 Mbit/s, 40 ms. "Before" is the previous film loader with the previous images. The desktop "after" column was measured before the film was made to wait for the main image. A phone at 390 px showed a layout shift of 0.087 in a separate slow-script run, because the no-JavaScript menu is shown until the header script starts; that is inside the budget but close to it.
+
+What changed:
+
+1. **The film streams.** It used to be downloaded completely before the first frame. It now plays from the server and falls back to the complete download only when the server does not support seeking, which the local Shopify media proxy may not. `scripts/performance/film-check.cjs` proves streaming, the fallback, a missing file, reduced motion and removal.
+2. **The film waits for the main image**, so the two no longer compete for bandwidth.
+3. **Five images were exported again** from their originals at WebP quality 78, 29–38% smaller. Similarity to the original (SSIM) is 0.968 to 0.985; side-by-side views showed no visible difference, and the transparent product image keeps its transparency.
+
+The cost of streaming is a slower catch-up when a visitor on a slow connection scrolls quickly through the film. The poster or the last frame stays visible meanwhile.
 
 Optional product UI now uses the reviewed bounded request/cancellation runtime. No automatic cart-write retries are allowed: an interrupted response can leave the server-side outcome unknown.
 

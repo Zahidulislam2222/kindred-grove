@@ -13,6 +13,8 @@ A native Shopify storefront theme (Liquid Theme Blocks, CSS tokens, vanilla Web 
 3. `TASKS.md` — tracker (private).
 4. The relevant part of `PROJECT-DOSSIER.md` (private requirements and architecture owner), then [BUILD-PLAN.md](BUILD-PLAN.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 
+Items 2 and 3 and the dossier are private and absent from a fresh clone. Without them, use the [build plan](BUILD-PLAN.md) for state and the [requirements](docs/PROJECT-REQUIREMENTS.md).
+
 Documents orient; they do not prove current behavior. Trace the affected flow in source and tests before changing it.
 
 ## Phase order
@@ -24,13 +26,15 @@ The build plan has exactly ten phases and runs them strictly in number order. Do
 ```sh
 npm ci --no-audit --no-fund
 node --test tests/security/*.test.cjs
+npm run lint
+npm run test:assistant
 shopify theme check --fail-level=error
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/e2e --project=chromium
 node --env-file=.env node_modules/@playwright/test/cli.js test tests/a11y --project=chromium
 pre-commit run --all-files
 ```
 
-The first test command is the offline security, configuration and public-document suite; run it after every change. Browser commands need the configured target and storefront password from the private environment. There is no bundler, no JavaScript/CSS lint script and no type-check script; report those gates as absent, never as passed. Tool versions are pinned in `scripts/config/toolchain.json`; use that Node version, because the glob form of `node --test` needs Node 21 or newer. The pre-commit Semgrep hook runs Semgrep inside WSL, is configured in `scripts/config/precommit.json`, and blocks the commit whenever Semgrep cannot run.
+The first test command is the offline security, configuration and public-document suite; run it after every change. Browser commands need the configured target and storefront password from the private environment. There is no bundler, no CSS lint and no type check of theme files; report those gates as absent, never as passed. The assistant service has its own type check, build and tests ([TESTING.md](docs/TESTING.md)). Tool versions are pinned in `scripts/config/toolchain.json`; use that Node version, because the glob form of `node --test` needs Node 21 or newer. The pre-commit Semgrep hook runs Semgrep inside WSL, is configured in `scripts/config/precommit.json`, and blocks the commit whenever Semgrep cannot run.
 
 ## Conventions
 

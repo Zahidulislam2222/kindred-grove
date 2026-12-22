@@ -1,6 +1,6 @@
 # Availability, incident response and recovery
 
-Status: 99% is a proposed per-path service objective. Continuous monitoring, an accountable on-call rotation, and recovery rehearsal are not yet implemented or verified. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
+Status: 99% is a proposed per-path service objective. Probe and report tools exist and a local restore was rehearsed on 2026-12-22. Continuous monitoring, an accountable on-call rotation and a restore on Shopify are not yet in place or verified. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
 
 This runbook describes future operating practice for the Shopify storefront. Shopify hosts core theme rendering, cart and checkout services; the merchant owns store configuration, commerce operations and provider relationships. The theme team can observe and reduce client-side failures, but cannot promise or directly repair Shopify platform availability. This document is not an SLA, staffed support commitment or claim of measured uptime.
 
@@ -17,6 +17,25 @@ Adopt a 99% good-event target over a rolling 30-day window separately for browsi
 Calculate event SLI as `good eligible observations / all eligible observations`. Keep an end-to-end view that includes Shopify and other dependencies; add separately attributed theme/platform/provider breakdowns for diagnosis rather than excluding dependency errors. Report the event denominator, observation schedule, actual received count and missing count. Use a separate latency SLI such as “good requests completing within a reviewed threshold / eligible requests”; do not silently mix latency targets into availability after collection starts.
 
 At 99% continuous-time availability over 30 days, the illustrative time allowance is 432 minutes (7 hours 12 minutes). A request/event error budget is separately `eligible events × 1%`; do not translate failed probe counts into downtime without matching the measurement model. A 99% objective is a target only after the merchant approves it. It is not observed performance or a promise of uptime.
+
+## Probe and error-budget report
+
+`scripts/availability/config.json` is the single owner of the target, probe interval, timeouts, alert thresholds and budget responses.
+
+```sh
+node scripts/availability/probe.cjs            # one read-only check of each path; exit code 1 when any is not good
+node scripts/availability/probe.cjs --record   # also appends the result to an ignored local folder
+node scripts/availability/report.cjs           # 30-day figures from recorded results
+```
+
+- The probe reads three public addresses, sends no password, cookie or cart write, and never retries. It decides by content: a password, challenge, error or unexpected page is never a good shopping result.
+- The report counts one result per scheduled slot. Missing slots are unknown, and below 90% coverage the state is `unknown`, not green.
+- When half of the budget is spent, recent changes are reviewed before the next release. When all of it is spent, only fixes and rollbacks ship.
+- With `--assistant` it also reads the assistant's own log lines: answered share, time to first text, lookup errors, filtered sentences and cost. Wrong answers cannot be read from logs; they need the fixed evaluation.
+
+Observed once on 2026-12-22 from the maintainer's computer: the password gate loads in about one second; browsing and cart reads are **not available to an anonymous visitor**, because the development store is locked. That is the correct result. Adding, changing and removing cart items is checked only by the browser suite.
+
+Not done: no scheduler runs the probe, no one receives an alert, and there is no 30-day measurement. A laptop check is not continuous monitoring. The owner chooses where the probe runs and who is told.
 
 ## Monitoring design and alert policy
 
@@ -55,7 +74,7 @@ Keep separate recovery boundaries:
 | Asset/state | Recovery source | Target / limitation |
 |---|---|---|
 | Theme source | Version-controlled reviewed source plus release commit/hash manifest; keep the previous known-good release identifiable. | Proposed theme RPO: last reviewed artifact. Recovery restores theme code only. |
-| Deployed theme files | Before-write remote inventory and downloaded snapshot; compare against local, reconcile drift, then upload only reviewed files. Pull after upload and compare exact hashes. | Proposed rollback RTO: 30 minutes, not yet rehearsed. Measure it during a preview-only recovery exercise before claiming it. |
+| Deployed theme files | Before-write remote inventory and downloaded snapshot; compare against local, reconcile drift, then upload only reviewed files. Pull after upload and compare exact hashes. | Proposed rollback RTO: 30 minutes. File restoration is rehearsed locally; the remote part is not, so the target is unproven. |
 | Theme configuration | Snapshot relevant theme settings data and record changed native settings before each approved release. Store secrets separately in approved ignored recovery storage. | Restore only known reviewed settings. Never copy secret values into public docs, screenshots, logs or reports. |
 | Products, orders, customers, payment records | Shopify/admin-owned records and the merchant's verified platform backup/export process. | Outside theme backup/RPO/RTO. Do not treat a theme snapshot as a catalog or customer-data backup. Confirm export, retention and restoration procedure with the merchant/platform. |
 | Domain and market settings | Before/after inventory and approved change record. | Do not alter unrelated DNS, market, payment or account configuration as part of theme recovery. |
@@ -76,6 +95,58 @@ Use this release sequence:
 6. Confirm destination store, role and permissions; upload only the selected candidate files to an unpublished/development theme.
 7. Pull and compare downloaded hashes; run the real browser regression against that exact target.
 8. Treat production publication as a separate release decision with merchant authorization, communications, rollback identity and owner. This task's scope does not authorize publication.
+
+### Release and rollback commands
+
+`<store>` and `<theme id>` come from the private environment. Check the role in the list first: a name containing "dev" or "production" proves nothing. Steps 1 to 4 only read.
+
+```sh
+# 1. Which theme is live, and which is the unpublished target?
+shopify theme list --store <store> --json
+# 2. Download the target into an empty folder and fingerprint it.
+shopify theme pull --store <store> --theme <theme id> --path <snapshot folder>
+node scripts/release/manifest.cjs create <snapshot folder> <before.json>
+# 3. Is the target still what was last released? Exit code 1 means someone changed it: stop and reconcile.
+node scripts/release/manifest.cjs check <snapshot folder> docs/releases/2026-10-08.json
+# 4. After tests and review, freeze exactly what was reviewed.
+node scripts/release/manifest.cjs create . <reviewed.json>
+```
+
+A configuration snippet (`snippets/client-config.liquid`), the locales it reads and the scripts that use it belong together: upload locales and snippets first, scripts last, so a visitor never gets a new script with an old configuration.
+
+Page text (`content/storefront-pages.json`) is not part of a theme. It lives in Shopify pages that every theme shares, so changing it changes the live store at once and needs its own approval.
+
+Each upload needs the owner's approval for that release. Immediately before it, run `check . <reviewed.json>`: a non-zero exit means a file changed after review, so nothing is uploaded. Upload the changed files only, to the unpublished theme, naming each one:
+
+```sh
+shopify theme push --store <store> --theme <unpublished theme id> --nodelete --only <file> --only <file>
+```
+
+Then download the theme again into a new empty folder and run `check <new folder> <reviewed.json>`; it must report `"identical": true`. Exercise the real browser flows before anyone considers publishing.
+
+If the check lists files under `changedMerchantFiles`, someone saved settings in the admin. Copy those files into the source, review them and start again; never upload over them.
+
+Publishing is a separate owner decision and changes what every visitor sees. After it, save the reviewed manifest as `docs/releases/<date>.json`.
+
+```sh
+shopify theme publish --store <store> --theme <reviewed theme id>
+```
+
+**Rollback.** The published release is commit `3d61bf8`, recorded in `docs/releases/2026-10-08.json`.
+
+1. Fastest, when the previous theme is still in the store and matches its record: publish that theme with the command above.
+2. Otherwise rebuild it: `git archive <release commit> assets blocks config layout locales sections snippets templates`, extract into an empty folder, `check` it against its record, and upload it to an unpublished theme. `--nodelete` keeps files the bad release added, so they appear under `added`; remove only those named files, or upload to a new theme with `--unpublished` instead. Publish after `check` reports `"identical": true` and the shop works in a browser.
+
+A manifest is never overwritten.
+
+### Rehearsal results — 2026-12-22
+
+| Check | Result |
+|---|---|
+| Published theme against the October release record | Verified: 154 of 154 files identical, no drift |
+| Rebuild the published theme from its Git commit | Verified: 154 of 154 files identical |
+| Local restore: a copy was damaged (one file changed, one missing, one added), detected, restored and proven | Verified: 6 seconds of machine time on a developer computer |
+| Restore on an unpublished Shopify theme, timed against the 30-minute target | Unverified: needs the owner's approval for a remote write. The local time says nothing about upload, checks in a browser or human response |
 
 Rehearse restoration on an unpublished theme: select the previous reviewed manifest, restore its files/settings, compare downloaded hashes, and rerun theme/cart/privacy/navigation smoke checks. Time the exercise from recovery declaration to verified restored behavior; compare with the proposed ≤30-minute target and update it honestly. Do not test data restoration by deleting, resetting or mutating live catalog, customer or order records.
 
@@ -110,3 +181,18 @@ Suggested incident classification: exposure or payment/cart correctness failures
 | Error budget drains rapidly | Freeze nonessential changes; prioritize dependency diagnosis and proven restoration. | SLI window, burn calculation, affected routes and post-recovery checks. |
 
 Related operating evidence is tracked in [BUILD-PLAN.md](../BUILD-PLAN.md). Current targets and procedures are proposals until the owner, monitoring implementation and rehearsal are recorded.
+
+## Retirement
+
+Retiring the storefront or the assistant needs the owner's approval for each step. Read the current state first; deletion cannot be undone.
+
+| Order | What | Before it is removed |
+|---|---|---|
+| 1 | Assistant panel and service, if deployed | Clear the theme setting so the panel disappears, then switch the service off, then delete it. Its counters hold hashed visitor keys and spending, never messages |
+| 2 | Provider key and credit | Revoke the key, turn automatic top-up off, and check the final bill. Unused credit follows the provider's terms |
+| 3 | Availability probe and its alerts | Stop the schedule first, so the shutdown does not raise alarms; keep or delete the collected results deliberately |
+| 4 | Storefront content and customer data | Export what the law or the business requires, answer open privacy requests, and remove installed apps, which hold their own copies |
+| 5 | Subdomain | Remove the DNS record after the store stops using it, so the name cannot point at a service someone else controls |
+| 6 | Repository secrets and access | Revoke deployment tokens and collaborator access; archive the repository instead of deleting it |
+
+Charges known on 2026-12-22: none recurring from this repository. The assistant would add metered provider cost once deployed.

@@ -117,7 +117,7 @@ Roles follow the published terms of each provider, read on 2026-12-11. They desc
 | Product reviews (Judge.me Reviews) | The merchant | Judge.me, as processor for buyer and reviewer data received through the store | [Judge.me help: GDPR](https://judge.me/help/en/articles/8364277-gdpr-compliance-at-judge-me) and [sub-processor list](https://judge.me/help/en/articles/8390001-list-of-judge-me-s-sub-processors). The privacy policy and addendum pages themselves could not be fetched: Unverified |
 | Subscriptions and Theme Access apps | The merchant | Shopify (both apps are published by Shopify) | No separate terms were checked for these two apps: Unverified |
 | Theme code in this repository | The merchant | No project-operated service exists. The theme keeps only the bounded browser state listed in the [theme privacy inventory](PRIVACY.md) | Source and browser tests in the build plan |
-| Planned storefront assistant | Depends on the path chosen | Depends on the path chosen | See the assessment below. Nothing is processed today |
+| Storefront assistant (built, not deployed) | The store | Anthropic (model), Cloudflare (hosting), Shopify (catalog search) | See the assessment below. Nothing is processed today |
 
 International transfers: Shopify states it may process data in any country where it, its affiliates or its service providers operate, naming Canada and Singapore. The addendum names transfer instruments only for EEA, UK and Swiss data (binding corporate rules, standard contractual clauses and the EU adequacy decision for Canada). No instrument is named for data that originates in the United States or Canada, and the Data Privacy Framework is not mentioned. Shopify's [subprocessor list](https://help.shopify.com/en/manual/privacy-and-security/privacy/subprocessors) is the published register.
 
@@ -139,13 +139,41 @@ This assessment answers one question: may real visitor messages be sent to an as
 | Limits and cost | Shopify applies its own per-conversation and per-day message limits and spam filtering. No fee or usage charge is stated | Verified (as documented) |
 | Notice duties | A custom privacy policy should say that Shopify processes chat messages to answer and to improve the agent; Shopify says its current template policy covers this. The store's policy is the automated template | Unverified until the published policy text is checked |
 
-**Path B, a custom read-only assistant.** No provider is chosen, so retention, training use, regions, subprocessors and agreements cannot be assessed yet. Before any real message is sent, the provider's data terms must be read and recorded here, the endpoint must keep no conversation history beyond the session, strip identifiers it does not need, and cap sizes and cost. This path also needs explicit cost approval, because inference is metered.
+**Path B, a custom read-only assistant.** The provider is Anthropic (Claude API, commercial terms), read on 2026-12-22:
+
+| Question | What the provider's published terms say |
+|---|---|
+| Retention | Inputs and outputs are deleted within 30 days by default. Exceptions: content flagged for policy violations up to 2 years, safety scores up to 7 years, feedback 5 years, legal duties, or a separate zero-retention agreement ([retention](https://privacy.claude.com/en/articles/7996866)) |
+| Training use | Not used to train models by default under the commercial terms ([training](https://privacy.claude.com/en/articles/7996868)) |
+| Agreement | The [data processing addendum](https://www.anthropic.com/legal/data-processing-addendum) is part of the [commercial terms](https://www.anthropic.com/legal/commercial-terms) |
+| Regions | Default processing region is not stated; [subprocessors](https://trust.anthropic.com/subprocessors) include cloud hosts listed as worldwide |
+| Who else receives words from the chat | Shopify, which already hosts the store: the assistant sends its product search text (up to 120 characters, written by the model from the question) to the store's catalog endpoint |
+| Duties on the store | Tell people they are talking to AI ([usage policy](https://www.anthropic.com/legal/aup)) and that answers may be inaccurate. Both are in the panel's first-open notice |
+
+International transfer, lawful basis and the privacy-notice text for real shoppers still need the merchant's facts and legal review, so real visitor data stays **not approved**. The original condition stands: Before any real message is sent, the provider's data terms must be read and recorded here, the endpoint must keep no conversation history beyond the session, strip identifiers it does not need, and cap sizes and cost. This path also needs explicit cost approval, because inference is metered.
 
 **Path C, no assistant.** No data is processed.
 
 **Both active paths share these open points:** free-text messages can contain sensitive details that nobody asked for, so the notice must tell visitors not to send them and the path must keep them out of logs; answers about ingredients and allergens must defer to the product label and the Contact page, because no verified product evidence exists; and AI-disclosure duties for the United States and Canada, the two declared markets, were not settled on this date (see AI-DISC-01 in the additional operating requirements); the EU AI Act rule stays untriggered while no EU market is targeted. Path A's fixed AI notice reduces this risk but does not replace the check.
 
 **Result.** Assessment recorded; approval to send real visitor data to any provider is **not given**. Path A as documented conflicts with four recorded boundaries: cart writes, order lookup, knowledge sources and deletion. The owner must either accept those conflicts in a decision record or choose another path. A trial of Path A on the password-protected storefront is the cheapest way to settle the Unverified rows, but it is not risk-free: anyone holding the shared visitor password could type into the chat, a visitor signed in with Shop could have their history used, and conversations cannot be deleted afterwards. A trial therefore needs the owner's decision, test messages only, and no reviewer access while it runs.
+
+### Observed in the trial — 2026-12-11
+
+The owner chose to trial the native agent ([ADR-010](adr/010-storefront-assistant-native-inbox-trial.md)). These points were observed on the development store, with test messages only, and replace the "not stated" entries earlier in this section where they apply:
+
+| Point | Observed |
+|---|---|
+| Eligibility on a development store | The app installed with no fee or plan prompt and the agent answered on the password-protected store, reached through the admin preview of an unpublished theme |
+| AI notice | Shown when the chat first opens: the chat is powered by AI from Shopify and may make mistakes, messages are visible to the store, and a privacy policy is linked. The link target was not opened, and the store has no published privacy policy |
+| Identity | A visitor can chat with the agent without signing in. A human handoff needs a customer sign-in under the current setting; the other settings are name and email, or anonymous |
+| Contact details | The agent gives visitors the store's configured contact email address, which is a personal mailbox today |
+| Cart | The agent added an item to the cart on request without a confirmation step |
+| Knowledge | With the Knowledge Base app not installed, the agent still answered from the store's pages and product records and cited the page it used |
+| Consent | The chat loaded and answered after cookies were declined. What it stores in the browser was not inspected |
+| Retention | The test conversation is stored in Shopify Inbox and cannot be deleted |
+
+Result: the trial did not meet every fixed threshold and the agent is switched off. Real visitor data is still not approved.
 
 ## Launch sequence and evidence to retain
 
