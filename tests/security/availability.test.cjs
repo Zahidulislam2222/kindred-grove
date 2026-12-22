@@ -97,3 +97,16 @@ test('assistant figures come from log numbers and stay unknown without questions
   const poor = reportAssistant([...Array(enough).fill(entry('answered', { firstTextMs: 9000, flags: ['amount_removed'] })), ...Array(enough).fill(entry('timeout', { firstTextMs: null, toolErrors: 1 }))], config);
   assert.deepEqual(poor.breaches, ['answeredShare', 'p95FirstTextMs', 'lookupErrorShare', 'filteredReplyShare']);
 });
+
+test('the scheduled check watches only what a locked store can pass, and cannot write', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { watch, indicators } = loadConfig();
+  assert.deepEqual(watch.indicators, ['entry']);
+  assert.ok(watch.indicators.every((name) => indicators[name]));
+  const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/availability.yml'), 'utf8');
+  assert.match(workflow, /schedule:\s+- cron:/);
+  assert.match(workflow, /permissions:\s+contents: read\s/);
+  assert.doesNotMatch(workflow, /secrets\.|: write/);
+  assert.equal(workflow.match(/probe\.cjs --watch/g).length, 2);
+});

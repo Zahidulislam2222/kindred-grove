@@ -1,0 +1,41 @@
+name: Store availability
+
+# A failed run is the alert: GitHub emails the person who last edited the schedule.
+# Schedules run only from the default branch, can start late, and stop after 60 days
+# without repository activity.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  pull_request:
+    paths: ['scripts/availability/**', '.github/workflows/availability.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: availability-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  entry:
+    name: Store answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: node scripts/ci/toolchain.cjs >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+
+      - name: Check the store, and once more a minute later before raising an alert
+        run: node scripts/availability/probe.cjs --watch || { sleep 60; node scripts/availability/probe.cjs --watch; }
