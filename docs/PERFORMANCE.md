@@ -53,6 +53,15 @@ Optional product UI now uses the reviewed bounded request/cancellation runtime. 
 
 [SCALABILITY.md](SCALABILITY.md) separates concurrency from throughput and documents local workload simulator observations. [OPERATIONS.md](OPERATIONS.md) defines the unmeasured 99% availability target and recovery gates. Neither a Lighthouse score nor a local workload simulator establishes Shopify capacity or uptime.
 
-## One hosted reading, 2026-12-22
+## Hosted readings, 2026-12-22
 
-Homepage on the unpublished staging theme, one load in desktop Chrome on the maintainer's connection: first byte 0.6 s, largest paint 2.0 s, layout shift 0.002, about 6 MB transferred including the film. One load on one computer is not a comparison with the live theme, a phone result or field data.
+Homepage of the real store, desktop Chrome on the maintainer's fast connection, signed-in preview, United States market, five loads of the new theme and four of the live one, taken in turn. Most files were already in the browser's cache; the first load of each theme is listed apart.
+
+| | Live theme | Staging theme (this source) | Budget |
+|---|---|---|---|
+| First load: largest paint | 3.1 s, of which 1.5 s waiting for the server | 2.0 s, of which 0.6 s waiting | 2.5 s |
+| Later loads: largest paint, median | 0.76 s (3 loads) | 0.76 s (4 loads) | 2.5 s |
+| Layout shift | 0.002 | 0.002 | 0.10 |
+| Film | Downloaded whole by script, then kept in the cache | Requested by the player, 5.5 MB counted on each load | none set |
+
+On this connection the two themes are equally quick on later loads. One first load each is too few to call the staging theme faster. The film's advantage is on slow connections and is shown only in the local comparison above. The repeated film transfer counts against repeat visitors on metered connections and is an open point for the next media pass. Not measured on the real store: a phone, a slow connection, a visitor without the admin preview bar, or field data.
