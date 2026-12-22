@@ -15,6 +15,7 @@
   --color-background:var(--grove-cream); --color-cream:var(--grove-cream);
   --font-heading:var(--grove-serif); --font-body:var(--grove-sans);
 }
+[dir="rtl"] { --grove-serif:'Aref Ruqaa',Georgia,'Times New Roman',serif; --grove-sans:'IBM Plex Sans Arabic',Inter,Arial,sans-serif; }
 html { scroll-behavior:smooth; scroll-padding-top:calc(var(--grove-header-height) + 30px); }
 body { background:var(--grove-cream); color:var(--grove-ink); font-family:var(--grove-sans); }
 body:has(.grove-journey) #main { overflow:visible; }

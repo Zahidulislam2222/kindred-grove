@@ -242,6 +242,14 @@
     ]
   },
   {
+    "name": "Assistant",
+    "settings": [
+      {"type":"paragraph","content":"A read-only AI helper that answers questions about products and store pages. It cannot see or change orders, carts or accounts. It stays off until it is enabled and the service address is set."},
+      {"type":"checkbox","id":"assistant_enabled","label":"Show the assistant","default":false},
+      {"type":"text","id":"assistant_endpoint","label":"Service address","info":"The HTTPS address of the deployed assistant service, for example https://assistant.example.com"}
+    ]
+  },
+  {
     "name": "Grove product artwork",
     "settings": [
       {

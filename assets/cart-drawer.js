@@ -24,6 +24,9 @@
  * A11y: focus trap, ESC, restores focus on close, body scroll lock, aria-live
  * on counts + free-ship message.
  */
+/** How many save delays an unsent gift note waits for another cart change to settle. */
+const NOTE_WAITS = 8;
+
 class KindredGroveCartDrawer extends HTMLElement {
   constructor() {
     super();
@@ -82,14 +85,19 @@ class KindredGroveCartDrawer extends HTMLElement {
 
   _onCartOpen() { this.open(); }
 
-  async _onCartUpdated() {
+  async _onCartUpdated(event) {
+    const { failed, message } = event?.detail ?? {};
     await this.refresh();
-    if (!this.isOpen) this.open();
+    // After a failed add the reason stands beside the button; opening would cover it.
+    if (!this.isOpen && !failed) this.open();
+    // A reason that no longer has a place of its own is shown here.
+    if (message) this._showCartStatus(message);
   }
 
   open() {
     if (!this.drawer || this.isOpen) return;
     this.isOpen = true;
+    this._clearCartStatus();
     this.previouslyFocused = document.activeElement;
     this.drawer.removeAttribute('hidden');
     document.body.style.overflow = 'hidden';
@@ -197,7 +205,7 @@ class KindredGroveCartDrawer extends HTMLElement {
       if (outcome.ok) document.dispatchEvent(new CustomEvent('cart:updated'));
       else {
         if (outcome.reconciled) this._applyCart(outcome.cart);
-        this._showCartStatus(this._t('statusUnknown'));
+        this._showCartStatus(this._t(outcome.rejected ? 'notAdded' : 'statusUnknown'));
         if (!outcome.reconciled) this._disableCartWrites();
       }
     } finally {
@@ -216,8 +224,7 @@ class KindredGroveCartDrawer extends HTMLElement {
         document.dispatchEvent(new CustomEvent('cart:updated'));
       } else {
         if (outcome.reconciled) this._applyCart(outcome.cart);
-        button.textContent = this._t('statusUnknown');
-        this._showCartStatus(this._t('statusUnknown'));
+        this._showCartStatus(this._t(outcome.rejected ? 'notAdded' : 'statusUnknown'));
         if (!outcome.reconciled) this._disableCartWrites();
       }
     } finally {
@@ -226,19 +233,22 @@ class KindredGroveCartDrawer extends HTMLElement {
     }
   }
 
-  _queueNoteSave(value) {
+  _queueNoteSave(value, waited = 0) {
     const status = this.querySelector('[data-kg-cart-note-status]');
     if (status) status.textContent = this._t('noteSaving');
     clearTimeout(this.noteTimer);
-    this.noteTimer = setTimeout(() => this._saveNote(value), window.KGClient.limits.cartNoteDebounceMs);
+    this.noteTimer = setTimeout(() => this._saveNote(value, waited), window.KGClient.limits.cartNoteDebounceMs);
   }
 
-  async _saveNote(note) {
+  async _saveNote(note, waited = 0) {
     const status = this.querySelector('[data-kg-cart-note-status]');
     try {
       const outcome = await this._mutate('update', { note: String(note).slice(0, 500) });
       if (outcome.ok) {
         if (status) status.textContent = this._t('noteSaved');
+      } else if (outcome.sent === false && waited < NOTE_WAITS && this.isConnected) {
+        // Another change was being settled, so this note never left: wait and send it once.
+        this._queueNoteSave(note, waited + 1);
       } else {
         if (outcome.reconciled) this._applyCart(outcome.cart);
         if (status) status.textContent = this._t('statusUnknown');
@@ -267,6 +277,8 @@ class KindredGroveCartDrawer extends HTMLElement {
     const route = window.KGClient.cartRoute(routeName);
     const cartRoute = window.KGClient.cartRoute('cart');
     if (!route || !cartRoute) return { ok: false, reconciled: false, blocked: true };
+    // The gift note saves by itself, so it must not remove a message still being read.
+    if (routeName !== 'update') this._clearCartStatus();
     return window.KGClient.mutateCart(
       () => window.KGClient.requestJSON(route, {
         method: 'POST',
@@ -429,6 +441,12 @@ class KindredGroveCartDrawer extends HTMLElement {
 
   _t(key) {
     return window.KGClient?.config?.messages?.cart?.[key] || '';
+  }
+
+  /** An old failure must not stand beside a newer result. */
+  _clearCartStatus() {
+    const status = this.querySelector('[data-kg-cart-status]');
+    if (status) status.textContent = '';
   }
 
   _showCartStatus(message) {

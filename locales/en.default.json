@@ -57,6 +57,7 @@
       "add_to_cart": "Add to cart",
       "added": "Added to cart",
       "cart_status_unknown": "We could not confirm whether the item was added. Check your cart before trying again.",
+      "cart_not_added": "This could not be added. It may be sold out, or your cart may already hold all we have. Your cart shows what you have now.",
       "sold_out": "Sold out",
       "view_details": "View product details"
     },
@@ -78,7 +79,7 @@
     "remove": "Remove {{ title }} from cart",
     "sold_out": "Sold out",
     "empty": {
-      "title": "Your cart is empty. Let's fix that.",
+      "title": "Your cart is empty. Let’s fix that.",
       "cta": "Browse the pantry"
     },
     "freeship": {
@@ -386,5 +387,34 @@
     "access_body": "Enter the store password to explore Kindred Grove.",
     "access_password": "Store password",
     "access_submit": "Enter the grove"
+  },
+  "assistant": {
+    "open": "Ask a question",
+    "title": "Ask Kindred Grove",
+    "name": "Assistant",
+    "you": "You",
+    "close": "Close assistant",
+    "restart": "Start over",
+    "conversation": "Conversation",
+    "starters": "Suggested questions",
+    "notice": "You are chatting with an AI assistant, and it can make mistakes. Messages are sent to our AI provider, Anthropic, which may keep them for a limited time. Product searches go to Shopify, which runs this shop. Please do not share personal, health or payment details.",
+    "starter_products": "What do you sell?",
+    "starter_delivery": "How does delivery work?",
+    "starter_recipes": "Do you have any recipe ideas?",
+    "label": "Your question",
+    "send": "Send",
+    "stop": "Stop",
+    "contact": "Contact us instead",
+    "thinking": "Thinking…",
+    "looking_up": "Checking our products…",
+    "stopped": "Stopped.",
+    "restarted": "Conversation cleared.",
+    "empty": "Type a question first.",
+    "too_long": "Please keep your question under {{ limit }} characters.",
+    "visitor_limit": "You have reached the question limit for now. Please try again later, or contact us.",
+    "cut_short": "This answer was cut short. Try asking for less at once.",
+    "timeout": "That took too long. Please try again, or contact us.",
+    "declined": "I can’t answer that one. Try asking another way, or contact us.",
+    "unavailable": "The assistant is not available right now. Please try again later, or contact us."
   }
 }

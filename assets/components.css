@@ -2504,7 +2504,7 @@
 /* Honeypot — hidden off-screen, not display:none so bots still "see" it */
 .honeypot {
   position: absolute !important;
-  left: -10000px !important;
+  inset-inline-start: -10000px !important;
   width: 1px !important;
   height: 1px !important;
   overflow: hidden !important;

@@ -22,6 +22,7 @@ class KindredGroveQuickView extends HTMLElement {
     this._onFormSubmit = this._onFormSubmit.bind(this);
     this._onVariantChange = this._onVariantChange.bind(this);
     this._onCartUpdated = this._onCartUpdated.bind(this);
+    this._onWritesRestored = this._onWritesRestored.bind(this);
   }
 
   connectedCallback() {
@@ -31,6 +32,8 @@ class KindredGroveQuickView extends HTMLElement {
     document.addEventListener('click', this._onDocClick);
     document.removeEventListener('cart:updated', this._onCartUpdated);
     document.addEventListener('cart:updated', this._onCartUpdated);
+    document.removeEventListener('cart:writes-restored', this._onWritesRestored);
+    document.addEventListener('cart:writes-restored', this._onWritesRestored);
     if (this.dialog) {
       this.dialog.removeEventListener('click', this._onDialogClick);
       this.dialog.removeEventListener('close', this._onClose);
@@ -41,6 +44,7 @@ class KindredGroveQuickView extends HTMLElement {
 
   disconnectedCallback() {
     document.removeEventListener('click', this._onDocClick);
+    document.removeEventListener('cart:writes-restored', this._onWritesRestored);
     document.removeEventListener('cart:updated', this._onCartUpdated);
     this.dialog?.removeEventListener('click', this._onDialogClick);
     this.dialog?.removeEventListener('close', this._onClose);
@@ -104,7 +108,7 @@ class KindredGroveQuickView extends HTMLElement {
       if (!product.variants.length) throw new Error('Product response is incomplete.');
       this.currentProduct = product;
       this._render(product);
-    } catch (err) {
+    } catch (_err) {
       if (generation !== this._requestGeneration || !this.dialog.open) return;
       this.body.innerHTML = `<p role="alert">${this._escape(this._message('loadError'))}</p>`;
     }
@@ -179,16 +183,28 @@ class KindredGroveQuickView extends HTMLElement {
     if (!match) return;
     const idInput = this.body.querySelector('[data-kg-qv-id]');
     const priceEl = this.body.querySelector('[data-kg-qv-price]');
-    const submitBtn = this.body.querySelector('[data-kg-qv-form] button[type="submit"]');
     if (idInput) idInput.value = match.id;
     if (priceEl) priceEl.innerHTML = this._formatPrice(match);
-    if (submitBtn) {
-      const uncertain = this._uncertainCartVariantIds.has(String(match.id));
-      submitBtn.disabled = !match.available || uncertain;
-      submitBtn.textContent = uncertain ? this._message('cartStatusUnknown') : (match.available ? this._message('addToCart') : this._message('soldOut'));
-      if (!match.available || uncertain) submitBtn.setAttribute('aria-disabled', 'true');
-      else submitBtn.removeAttribute('aria-disabled');
-    }
+    this._refreshSubmit();
+  }
+
+  /** Sets the button from the option chosen now, not the one that was sent. */
+  _refreshSubmit() {
+    const submit = this.body?.querySelector('[data-kg-qv-form] button[type="submit"]');
+    const id = this.body?.querySelector('[data-kg-qv-id]')?.value;
+    const variant = this.currentProduct?.variants.find((item) => String(item.id) === String(id));
+    if (!submit || !variant || submit.hasAttribute('aria-busy')) return;
+    const uncertain = this._uncertainCartVariantIds.has(String(id));
+    submit.disabled = !variant.available || uncertain;
+    submit.textContent = uncertain ? this._message('cartStatusUnknown') : (variant.available ? this._message('addToCart') : this._message('soldOut'));
+    if (submit.disabled) submit.setAttribute('aria-disabled', 'true');
+    else submit.removeAttribute('aria-disabled');
+  }
+
+  /** The cart is known again, so no option is uncertain any more. */
+  _onWritesRestored() {
+    this._uncertainCartVariantIds.clear();
+    this._refreshSubmit();
   }
 
   async _onFormSubmit(event) {
@@ -198,6 +214,7 @@ class KindredGroveQuickView extends HTMLElement {
     const id = form.querySelector('[data-kg-qv-id]')?.value;
     if (!submit || !/^\d+$/.test(String(id)) || this._uncertainCartVariantIds.has(String(id))) return;
 
+    this.body.querySelector('[data-kg-qv-error]')?.remove();
     submit.disabled = true;
     submit.classList.add('button--loading');
     submit.setAttribute('aria-busy', 'true');
@@ -216,14 +233,12 @@ class KindredGroveQuickView extends HTMLElement {
         window.KGClient.isAddedItems,
       );
       if (!outcome.ok) {
-        this._uncertainCartVariantIds.add(String(id));
+        // Wait only while cart changes are blocked: a later cart read lifts that.
+        if (window.KGClient.cartWritesBlocked()) this._uncertainCartVariantIds.add(String(id));
         submit.classList.remove('button--loading');
         submit.removeAttribute('aria-busy');
-        submit.disabled = true;
-        submit.setAttribute('aria-disabled', 'true');
-        submit.textContent = this._message('cartStatusUnknown');
-        this._showError(this._message('cartStatusUnknown'));
-        if (outcome.reconciled) document.dispatchEvent(new CustomEvent('cart:updated'));
+        this._refreshSubmit();
+        this._reportFailure(this._message(outcome.rejected ? 'cartNotAdded' : 'cartStatusUnknown'), outcome.reconciled);
         return;
       }
       document.dispatchEvent(new CustomEvent('cart:updated'));
@@ -238,7 +253,17 @@ class KindredGroveQuickView extends HTMLElement {
       submit.disabled = true;
       submit.setAttribute('aria-disabled', 'true');
       submit.textContent = this._message('cartStatusUnknown');
-      this._showError(this._message('cartStatusUnknown'));
+      this._reportFailure(this._message('cartStatusUnknown'), false);
+    }
+  }
+
+  /** The reason goes into the open dialog, or into the cart when the shopper has already closed it. */
+  _reportFailure(message, reconciled) {
+    if (this.dialog?.open) {
+      this._showError(message);
+      if (reconciled) document.dispatchEvent(new CustomEvent('cart:updated', { detail: { failed: true } }));
+    } else {
+      document.dispatchEvent(new CustomEvent('cart:updated', { detail: { message } }));
     }
   }
 

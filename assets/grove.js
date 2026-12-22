@@ -31,11 +31,18 @@
       window.KGClient.isAddedItems,
     );
     if (!outcome.ok) {
-      if (outcome.reconciled) document.dispatchEvent(new CustomEvent('cart:updated'));
+      if (outcome.reconciled) document.dispatchEvent(new CustomEvent('cart:updated', { detail: { failed: true } }));
       return outcome;
     }
     document.dispatchEvent(new CustomEvent('cart:updated'));
     return outcome;
+  }
+
+  /** What a shopper is told after an add. */
+  function addMessage(outcome) {
+    const text = window.KGClient.config.messages.cart;
+    if (outcome.ok) return text.added;
+    return outcome.rejected ? text.notAdded : text.statusUnknown;
   }
 
   class GroveHeader extends HTMLElement {
@@ -197,24 +204,56 @@
     setup() {
       this.classList.toggle('is-enhanced',!motion.matches);
       if (motion.matches) {this.video.pause();this.classList.remove('has-frame');this.setChapter(0);return;}
-      if (!this.video.getAttribute('src') && !this.loading) this.loadVideo();
+      if (!this.video.getAttribute('src') && !this.loading) this.startVideo();
       this.schedule();
+    }
+    startVideo() {
+      // The poster is what visitors see first, so the film waits for it.
+      const poster = this.querySelector('.grove-journey__poster img');
+      if (!poster || poster.complete) {this.streamVideo();return;}
+      this.loading = true;
+      const start = () => {this.loading=false;if(!motion.matches && !this.video.getAttribute('src'))this.streamVideo();};
+      poster.addEventListener('load', start, {once:true,signal:this.abort.signal});
+      poster.addEventListener('error', start, {once:true,signal:this.abort.signal});
+    }
+    streamVideo() {
+      // Play from the server so the first frame needs only part of the file.
+      // Scrubbing needs a seekable source; without one, load the whole file.
+      const release = new AbortController();
+      this.abort.signal.addEventListener('abort', () => release.abort(), {once:true});
+      const done = () => {release.abort();this.video.removeEventListener('error', wholeFile, true);};
+      const wholeFile = (event) => {
+        event?.stopImmediatePropagation();
+        done();
+        this.video.removeAttribute('src');
+        this.loadVideo();
+      };
+      this.video.addEventListener('error', wholeFile, {capture:true,signal:this.abort.signal});
+      this.video.addEventListener('loadedmetadata', (event) => {
+        const { seekable, duration } = this.video;
+        if (seekable.length && seekable.end(seekable.length - 1) >= duration - config.motion.endMargin) done();
+        else wholeFile(event);
+      }, {capture:true,signal:release.signal});
+      this.video.preload = 'auto';
+      this.video.src = this.video.dataset.src;
     }
     async loadVideo() {
       this.loading=true;
+      // Moving the section starts a new load; an older one must not touch it.
+      const { signal } = this.abort;
       try {
         // Shopify CLI's local media proxy can expose a zero-length seekable range.
         // A complete local blob gives the decoder a real seekable file in preview
         // and has a matching cleanup path when the editor removes this section.
-        const response=await fetch(this.video.dataset.src,{signal:this.abort.signal});
+        const response=await fetch(this.video.dataset.src,{signal});
         if(!response.ok)throw new Error('Media unavailable');
         const blob=await response.blob();
-        if(!this.isConnected || this.abort.signal.aborted || motion.matches)return;
+        if(!this.isConnected || signal.aborted || motion.matches)return;
         this.mediaUrl=URL.createObjectURL(blob);
         this.video.src=this.mediaUrl;this.video.load();
       }catch(error){
         if(error.name!=='AbortError')this.fallback();
-      }finally{this.loading=false;}
+      }finally{if(signal===this.abort.signal)this.loading=false;}
     }
     fallback() {this.classList.remove('is-enhanced','has-frame');this.setChapter(0);}
     setChapter(index,animate=true) {
@@ -259,7 +298,7 @@
     }
     disconnectedCallback() {
       if (!this.abort) return;
-      this.abort.abort();cancelAnimationFrame(this.frame);
+      this.abort.abort();cancelAnimationFrame(this.frame);this.loading=false;
       if (this.videoCallback && this.video.cancelVideoFrameCallback) this.video.cancelVideoFrameCallback(this.videoCallback);
       this.video.pause();this.video.removeAttribute('src');this.video.load();
       if(this.mediaUrl)URL.revokeObjectURL(this.mediaUrl);
@@ -270,6 +309,13 @@
     connectedCallback() {
       if (!window.KGClient?.configValid) return;
       this.abort = new AbortController();
+      // Buttons that wait until the cart can be read again.
+      this.waiting ??= new Set();
+      const release = () => {
+        for(const button of this.waiting){button.disabled=false;button.removeAttribute('aria-busy');}
+        this.waiting.clear();
+      };
+      if(!window.KGClient.cartWritesBlocked())release();
       this.addEventListener('submit', async event => {
         const form=event.target.closest('[data-grove-add]');
         if (!form || this.busy) return;
@@ -283,9 +329,8 @@
           const id=Number(new FormData(form).get('id'));
           const outcome=await addItems([{id,quantity:1}]);
           if(!this.isConnected)return;
-          if(outcome.ok)status.textContent=window.KGClient.config.messages.cart.added;
-          else status.textContent=window.KGClient.config.messages.cart.statusUnknown;
-          if(!outcome.ok&&!outcome.reconciled)button.disabled=true;
+          status.textContent=addMessage(outcome);
+          if(!outcome.ok&&!outcome.reconciled)this.waiting.add(button);
         } catch (_error) {
           if(this.isConnected)status.textContent=window.KGClient.config.messages.cart.statusError;
         } finally {
@@ -293,8 +338,9 @@
           if(this.isConnected&&!window.KGClient.cartWritesBlocked()){button.disabled=false;button.removeAttribute('aria-busy');}
         }
       }, {signal:this.abort.signal});
+      document.addEventListener('cart:writes-restored',release,{signal:this.abort.signal});
     }
-    disconnectedCallback() {this.abort.abort();}
+    disconnectedCallback() {this.abort?.abort();}
   }
 
   class GroveShelf extends HTMLElement {
@@ -315,7 +361,7 @@
         this.busy=true;this.button.disabled=true;this.button.setAttribute('aria-busy','true');this.status.textContent=window.KGClient.config.messages.cart.adding;
         try {
           const outcome=await addItems(selected.map(input=>({id:Number(input.value),quantity:1})));
-          if(this.isConnected)this.status.textContent=outcome.ok?window.KGClient.config.messages.cart.added:window.KGClient.config.messages.cart.statusUnknown;
+          if(this.isConnected)this.status.textContent=addMessage(outcome);
           if(!outcome.ok&&!outcome.reconciled)this.button.disabled=true;
         } catch (_error) {
           if(this.isConnected)this.status.textContent=window.KGClient.config.messages.cart.statusError;
@@ -323,6 +369,10 @@
           this.busy=false;
           if(this.isConnected&&!window.KGClient.cartWritesBlocked()){this.button.removeAttribute('aria-busy');this.update(false);}
         }
+      },{signal:this.abort.signal});
+      document.addEventListener('cart:writes-restored',()=>{
+        if(this.busy)return;
+        this.button.removeAttribute('aria-busy');this.update(false);
       },{signal:this.abort.signal});
       this.update();
     }

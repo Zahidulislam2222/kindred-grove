@@ -7,8 +7,10 @@
 
     {%- comment -%}
       Content Security Policy — baseline Shopify and theme hosts.
-      Theme-owned sources are restricted to Shopify and local assets.
+      Theme-owned sources are restricted to Shopify and local assets. The
+      assistant host is added to connect-src only while the assistant is on.
     {%- endcomment -%}
+    {%- capture assistant_host -%}{% render 'assistant-host' %}{%- endcapture -%}
     <meta http-equiv="Content-Security-Policy" content="
       default-src 'self' *.shopify.com *.shopifycdn.com *.myshopify.com;
       script-src 'self' https://{{ shop.permanent_domain }} 'unsafe-inline' *.shopify.com *.shopifycdn.com;
@@ -17,14 +19,14 @@
       font-src 'self' data: *.shopifycdn.com;
       media-src 'self' blob: *.shopify.com *.shopifycdn.com;
       frame-src 'self' https://shop.app *.shopify.com *.shopifycdn.com;
-      connect-src 'self' https://{{ shop.permanent_domain }} https://otlp-http-production.shopifysvc.com *.shopify.com *.shopifycdn.com;
+      connect-src 'self' https://{{ shop.permanent_domain }} https://otlp-http-production.shopifysvc.com *.shopify.com *.shopifycdn.com{% if assistant_host != blank %} https://{{ assistant_host }}{% endif %};
     ">
 
     <title>
       {%- capture page_title_computed -%}
         {{- page_title -}}
-        {%- if current_tags -%} &mdash; {{ current_tags | join: ', ' }}{%- endif -%}
-        {%- unless page_title contains shop.name -%} &mdash; {{ shop.name }}{%- endunless -%}
+        {%- if current_tags -%}{{ ' — ' }}{{ current_tags | join: ', ' }}{%- endif -%}
+        {%- unless page_title contains shop.name -%}{{ ' — ' }}{{ shop.name }}{%- endunless -%}
       {%- endcapture -%}
       {{- page_title_computed | default: shop.name | escape -}}
     </title>
@@ -207,5 +209,6 @@
     <script src="{{ 'privacy-preferences.js' | asset_url }}" defer></script>
     {% render 'grove-config' %}
     <script src="{{ 'grove.js' | asset_url }}" defer></script>
+    {% render 'assistant' %}
   </body>
 </html>
