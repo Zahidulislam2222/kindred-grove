@@ -1,0 +1,50 @@
+{
+  "release": "2026-12-22.10",
+  "model": {
+    "id": "claude-opus-5-6",
+    "effort": "low",
+    "maxOutputTokens": 1000,
+    "requestTimeoutMs": 30000
+  },
+  "models": {
+    "claude-opus-5-6": { "inputUsdPerMTok": 4, "outputUsdPerMTok": 20, "cacheReadUsdPerMTok": 0.2, "cacheWriteUsdPerMTok": 5 },
+    "claude-sonnet-5-6": { "inputUsdPerMTok": 2, "outputUsdPerMTok": 10, "cacheReadUsdPerMTok": 0.1, "cacheWriteUsdPerMTok": 2.5 },
+    "claude-haiku-5-5": { "inputUsdPerMTok": 0.1, "outputUsdPerMTok": 0.5, "cacheReadUsdPerMTok": 0.01, "cacheWriteUsdPerMTok": 0.125 }
+  },
+  "limits": {
+    "maxBodyBytes": 8192,
+    "maxDiscardedBytes": 131072,
+    "maxMessageChars": 600,
+    "maxReplyChars": 2000,
+    "maxMessages": 12,
+    "maxToolSteps": 2,
+    "totalTimeoutMs": 45000,
+    "charsPerTokenFloor": 2.5,
+    "requestOverheadTokens": 600,
+    "heartbeatMs": 1000
+  },
+  "budget": {
+    "visitorWindowMs": 600000,
+    "visitorRequestsPerWindow": 12,
+    "visitorRequestsPerDay": 25,
+    "visitorDailyUsd": 0.4,
+    "dailyRequests": 500,
+    "dailyUsd": 1,
+    "maxConcurrent": 5,
+    "outageFailures": 3,
+    "outagePauseMs": 60000,
+    "outageMaxPauseMs": 900000
+  },
+  "catalog": {
+    "protocolVersion": "2026-08-25",
+    "path": "/api/ucp/mcp",
+    "timeoutMs": 6000,
+    "maxResponseBytes": 262144,
+    "maxProducts": 10,
+    "maxQueryChars": 120,
+    "maxDescriptionChars": 900,
+    "maxResultChars": 4000,
+    "maxCachedQueries": 50,
+    "cacheTtlMs": 300000
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "kindred-grove-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only storefront assistant endpoint for the Kindred Grove theme (ADR 011).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-force-exit test/*.test.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.24.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.2"
+  }
+}

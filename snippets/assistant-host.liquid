@@ -1,0 +1,16 @@
+{%- comment -%}
+  Outputs the assistant service host, or nothing when the assistant is off or
+  its address is not a plain HTTPS origin. Single owner of that check: the page
+  policy and the assistant component both use it. url_encode keeps any character
+  that could end or extend a policy directive from passing through.
+{%- endcomment -%}
+{%- liquid
+  assign endpoint = settings.assistant_endpoint | default: '' | strip
+  assign scheme = endpoint | slice: 0, 8
+  if settings.assistant_enabled and scheme == 'https://'
+    assign host = endpoint | remove_first: 'https://' | split: '/' | first
+    if host contains '.'
+      echo host | url_encode
+    endif
+  endif
+-%}
