@@ -1,15 +1,17 @@
 # Changelog
 
-## Unreleased — on the unpublished staging theme since 2026-12-22, not live
+## 2026-12-22 — Assistant service, faster film, safer cart; published
 
 - Added a read-only storefront assistant, off by default; its service is deployed for testing only ([ADR 011](adr/011-custom-read-only-storefront-assistant.md)).
 - The homepage film streams instead of downloading completely first; five homepage images are smaller.
 - When Shopify refuses an item, the shopper is told so instead of "we could not confirm", and the cart drawer no longer opens over that message. Old failure messages are cleared. Add buttons work again once the cart can be read after a failure.
-- A gift note typed while the cart is busy is now saved, and always in its newest version.
-- A scheduled check that the store answers, with a failed run as the alert. It starts when this branch reaches `main`.
+- A gift note typed while the cart is busy is now saved, and always in its newest version. It can still be lost if the shopper leaves while it is saving.
+- A scheduled check that the store answers, with a failed run as the alert. Its schedule runs from `main`.
 - Fixed the dash in tab titles, the apostrophe in the empty cart, and Arabic fonts.
 - The Shipping and Returns text no longer refers to a refund policy that is not published. This text is live since 2026-12-22. The Arabic wholesale page no longer scrolls sideways.
 - Added lint, license and vulnerability checks, a release record tool, an availability probe with an error-budget report, and assistant tests in the hosted checks.
+- Published to the live store after file-by-file comparison; the October theme stays available for rollback.
+- Every README and public guide updated for this release.
 - Moved the optional Percy comparison into its own package.
 - Text files keep LF line endings on every system, so tests and the rollback rebuild also work on a fresh Windows clone.
 - All ten phases of the build plan are closed with recorded limits; see the tracker in [the plan](../BUILD-PLAN.md).
@@ -211,7 +213,7 @@ The entries below preserve historical release notes. Historical analytics, vendo
 - Dev store, Shopify CLI, Node 22, Theme Check installed.
 - Shopify Dev MCP configured, connected to Claude Code.
 - Three theme environments on dev store.
-- Brand brief, fictional SOW, AI-workflow log initialized.
+- Brand brief, scope document and AI-workflow log started.
 - Design system (tokens, colors, typography) generated directly by Claude Code.
 
 ---

@@ -1,31 +1,37 @@
 # Roadmap — Kindred Grove
 
-Last updated: 2026-10-08
+Last updated: 2026-12-22
 
-This roadmap retains the native Shopify architecture. The current delivery is a published Liquid theme with seven native content pages, reached through the visitor-password gate. The user accepts sharing that storefront password for review. Public access without a password and real-order commerce remain separate merchant/platform decisions. No headless migration or paid resource is part of this release.
+The ten phases of the [build plan](../BUILD-PLAN.md) are closed and the storefront is published; visitors enter with the separately shared storefront password. This page describes what comes next. Each stage starts when its owner and facts are known, and closes with evidence, not with a date or a promise.
 
-## Current state
+## Delivered
 
-The published artifact has 154/154 exact local/frozen/downloaded file hashes. Authenticated storefront verification passed 55 browser cases plus a separate native search/mobile accessibility check, with three catalog-dependent skips. Security/configuration checks passed98/98 for that source release. The domain and TLS are connected. The root frontend and Shopify-managed backend boundaries are described in [architecture](ARCHITECTURE.md) and [backend contracts](BACKEND.md).
+| Phase | Result, 2026-12-22 |
+|---|---|
+| 1–2 Domain, storefront and seven pages | Live |
+| 3 Rules, privacy and legal research | Recorded with sources and owners |
+| 4 Assistant and performance | Assistant service deployed and tested; film and images lighter |
+| 5 Capacity model | Traffic model from 10,000 to 1,000,000 visitors |
+| 6 Availability tools | Check, report and a proven email alert |
+| 7 Recovery | Two timed restores |
+| 8 Delivery checks | Hosted checks on every pull request; release records by file hash |
+| 9–10 Audit and handover | Independent audit, handover test, release published |
 
-Canonical Our Story, Recipes, FAQ, Contact, Shipping & Returns, Find Your Pantry and Wholesale pages exist; older missing-route observations are historical. No payment, actual order, inbox delivery, product provenance or continuous uptime has been verified. Required main-branch review remains in place; a public feature branch does not imply a merged default branch.
+Limits of each phase are in the [build plan tracker](../BUILD-PLAN.md).
 
-Future outcomes are staged by evidence rather than invented delivery dates. Each phase needs an accountable owner, dependency decisions, approved operating budget where applicable, and a recorded exit result. [Readiness matrix](PROJECT-REQUIREMENTS.md) assigns the cross-functional work.
+## Next stages
 
-## Future delivery phases
+| Stage | Outcome | Needs first | Proof before it closes |
+|---|---|---|---|
+| A. Open the assistant to visitors | Shoppers can ask questions in the store | The merchant's privacy notice, AI-notice decision, provider terms and a daily budget | Panel tested on the real store and phones; limits tested on the deployed service; a repeated evaluation |
+| B. Wider quality checks | The store works for more people and devices | Test devices and a screen-reader user | Screen reader, real phones, 200% and 400% zoom, other browsers and Arabic, with issues fixed |
+| C. Commercial launch | Real orders | An eligible production store, business identity, products with label evidence, payments, tax, shipping, returns and support | Every row in [project requirements](PROJECT-REQUIREMENTS.md) closed for the chosen markets |
+| D. Measured availability | A real 30-day figure against the 99% target | A store open to visitors, an owner for alerts, stored results | Browsing, cart and checkout measured separately, with missing data reported |
+| E. 10,000 simultaneous visitors | First proven traffic stage | Real traffic mix and Shopify's guidance for this store | Approved load, burst and soak results with response times and errors |
+| F. 100,000 simultaneous visitors | Campaign traffic | Stage E passed; regions and failure cases planned | The same, plus dependency failure and recovery |
+| G. 1,000,000+ simultaneous visitors | Global event traffic | Stage F passed; a written capacity plan from Shopify; staffed event team | Controlled ramp, stop and recovery exercise |
 
-| Phase | Outcome | Entry trigger / work | Evidence required before closing | Spend/platform boundary |
-|---|---|---|---|---|
-| 3. Market, privacy and content governance | Merchant-specific compliance and data decisions match real products, regions, vendors and theme behavior. | Resume only when the user requests it and the merchant can supply entity, address, product/label, market, processor, retention, rights and support facts. Resolve each applicable jurisdiction with current official sources and qualified review where needed. | Dated requirement matrix with trigger, source, applicability or missing fact, owner, actual control/evidence and next review. Reconcile observed Shopify markets and app/platform handling; verify media rights and commercial claims. | No invented certifications, claims, legal conclusions, tax rates, shipping promises or merchant identity. Legal counsel, translations or audits are separate choices with cost approval. |
-| 4. Performance and media delivery | Reproducible real-store browser performance evidence and justified media changes. | After representative development content and test conditions are fixed, compare desktop/mobile, market, consent, cold/warm cache and network classes. Profile Liquid TTFB, LCP image priority, JS/CSS, app embeds, video start/transfer/abandonment and data-transfer bytes. | Dated baseline and repeatable traces/waterfalls with route, device, browser, region, revision and conditions; before/after results; keyboard/reduced-motion/cart regression checks. Lab scores and field observations identified separately. | Shopify CDN and platform rendering are not tunable from theme code. No paid Lighthouse/Percy/media service or licensed asset purchase without a separately authorized cost review. |
-| 5. Capacity design and platform confirmation | A measured workload model separates visitors, request rates, caches, cart and checkout; risks are understood before an event. | Begin with the local model, then plan a 10k simultaneous-visitor validation only for an approved representative environment and Shopify/provider guidance. Progress to 100k only after the first stage passes; consider 1M+ only with written store-specific platform capacity and event operations plans. | Inputs from real traffic or an agreed proxy; burst/soak and region/device mix; measured p50/p95/p99, errors, concurrency, cache behavior and media transfer; dependency-specific limits and abort criteria. Label local simulator output `LOCAL_MOCK_NOT_SHOPIFY` and arithmetic `PROJECTED`. | There is no free-tier or theme-level promise for any visitor count. No public load test or traffic generator until platform authorization, environment, budget and operator are approved. A custom service or Hydrogen/headless rebuild is conditional on measured need and an explicit operating/cost case. |
-| 6. Availability and error-budget operation | The proposed 99% per-path objective becomes a measured, owned operating policy. | Name merchant/operator owners and response hours; select low-impact privacy-safe measurement only after entitlement, privacy, traffic and pricing are verified. Separate browsing, cart and checkout-navigation indicators; design observation coverage and missing-data reporting. | Stable numerator/denominator definitions; coverage, regional observations, latency thresholds, dependency classification, tested notifications, alert recipients, error-budget policy and sustained measurement. Proposed 30-day 99% time budget is 432 minutes; this is distinct from a request-count budget. | No hosted monitor or recurring subscription is currently active. No scheduled cart mutation or paid monitor without separate approval. Missing observation means unknown, not green. |
-| 7. Recovery and interruption rehearsal | A different operator can recover the theme safely and resume after power loss. | Rehearse from the known prior reviewed theme artifact on an unpublished target. Test checkpoint recovery and drift detection before any production procedure is considered. | Timed restore, exact remote/local hash parity, real preview smoke flow, known snapshot and incident record. Compare observed time to proposed theme RTO ≤30 minutes and proposed theme RPO = last reviewed artifact. Catalog/order/customer recovery remains a separate Shopify/merchant process. | No live destructive reset, customer/catalog mutation, or unapproved restore. A successful theme rollback is not data backup or a full incident response. |
-| 8. CI and reviewed artifact delivery | Local gates and hosted workflow results are reproducible and trust boundaries are verified. | Confirm repository visibility, GitHub plan/limits, branch rules and provider workflow behavior before relying on hosted checks. Keep any deployment path fail-closed until drift, target identity, selected files and parity are proven. | Exact local commands, locked dependencies/tool versions, meaningful gates, run evidence, protected-branch settings checked remotely, reviewed manifest immutability and deployment dry-run/recovery. Distinguish YAML validity from hosted enforcement. | No paid CI add-on or paid AI review. Do not expose credentials to untrusted pull requests. Hosted entitlements and artifact retention must be rechecked before enabling. |
-| 9. Independent release audit | A stable candidate has complete source, test, accessibility, privacy, operations and dependency evidence. | Freeze one exact artifact after the preceding changes; a reviewer who did not author it examines acceptance criteria, diffs and recorded real flows. | Criteria matrix; browser and manual checks; security/source/config scan scope; missing type/lint/build gates; Theme Check; all skips and limitations; actual parity; rollback proof; docs match candidate. | A green test suite is not a compliance or capacity certification. No claim stronger than its evidence. |
-| 10. Reviewable release and handoff | The user can approve a concrete release decision and maintain the storefront with recovery records. | Prepare public docs from reviewed evidence; gather owner approvals and release dependencies. Production publication is a distinct action after all gates and explicit authorization. | Current dossier, reproducible commands, public docs scrubbed of private material, final hashes/role, known limits, ownership, incident/recovery instructions and rollback identity. | No automatic live publication. Domain, app, media, analytics, hosting, database, monitoring and plan costs require a separately specified approval before activation. |
-
-Added 2026-12-11: [BUILD-PLAN.md](../BUILD-PLAN.md) keeps exactly ten phases in number order. Phase 3 now starts with a governance and project-context baseline (Part A) before the applicability work in the table below, and Phase 4 now starts with the storefront AI assistant (Part A) before performance measurement. Their scope, owner actions and acceptance criteria are owned by the build plan and are not repeated here.
+The formulas, bottlenecks and stop rules for stages E to G are in [scalability](SCALABILITY.md). Any stage that costs money needs its price approved first.
 
 ## Scale decision: retain Shopify-first until evidence says otherwise
 
@@ -41,4 +47,4 @@ Maintain versioned source and reviewed release hashes separately from before-wri
 
 ## Superseded material
 
-The previous version included historical Phase 1 completion claims and unverified suggestions about mandatory Shopify plan upgrades, presumed bot-protection causes, fixed session thresholds for headless migration, vendor activations and old integration roadmaps. Those statements are withdrawn; do not use them as current requirements or evidence. Current work is governed by the dated [BUILD-PLAN.md](../BUILD-PLAN.md), and this document describes only the future phases after the completed Phase 2 milestone.
+Earlier versions of this page listed plan upgrades, fixed traffic thresholds for a headless rebuild and vendor integrations that were never verified. They are withdrawn.

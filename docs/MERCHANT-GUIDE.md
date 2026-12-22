@@ -51,7 +51,7 @@ A Shopify compare-at price is not a verified legal price-history record. Approve
 
 The drawer supports actual Shopify cart add, quantity change and removal. Verified development flow was 0→1→2→0. A write with an uncertain network outcome is not blindly repeated; the runtime reconciles cart state. Check status messages and item totals before repeating an action.
 
-The optional inactive legacy restriction can suppress checkout controls rendered by this theme. It does not switch Shopify payments to test mode or disable direct platform checkout URLs. Hosted accounts/checkout and app interfaces require their own review. Do not enter real personal/payment data for a portfolio demonstration. The checkout extension folder is a legacy unsupported example, not an installed badge feature.
+The optional inactive legacy restriction can suppress checkout controls rendered by this theme. It does not switch Shopify payments to test mode or disable direct platform checkout URLs. Hosted accounts/checkout and app interfaces require their own review. Do not enter real personal or payment data while reviewing the store. The checkout extension folder is a legacy unsupported example, not an installed badge feature.
 
 ## Quiz, wholesale, newsletter and accounts
 

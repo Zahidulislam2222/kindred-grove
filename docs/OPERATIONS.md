@@ -1,6 +1,6 @@
 # Availability, incident response and recovery
 
-Status: 99% is a proposed per-path service objective. Probe and report tools exist and a local restore was rehearsed on 2026-12-22. A restore on an unpublished Shopify theme was timed the same day. Continuous monitoring and an accountable on-call rotation are not yet in place or verified. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
+Status: 99% is a proposed per-path service objective. Probe and report tools exist and a local restore was rehearsed on 2026-12-22. A restore on an unpublished Shopify theme was timed the same day. Continuous monitoring and an accountable on-call rotation are not yet in place or verified. Documentation reviewed 2026-12-22; dated measurements keep their dates.
 
 This runbook describes future operating practice for the Shopify storefront. Shopify hosts core theme rendering, cart and checkout services; the merchant owns store configuration, commerce operations and provider relationships. The theme team can observe and reduce client-side failures, but cannot promise or directly repair Shopify platform availability. This document is not an SLA, staffed support commitment or claim of measured uptime.
 
@@ -17,6 +17,8 @@ Adopt a 99% good-event target over a rolling 30-day window separately for browsi
 Calculate event SLI as `good eligible observations / all eligible observations`. Keep an end-to-end view that includes Shopify and other dependencies; add separately attributed theme/platform/provider breakdowns for diagnosis rather than excluding dependency errors. Report the event denominator, observation schedule, actual received count and missing count. Use a separate latency SLI such as “good requests completing within a reviewed threshold / eligible requests”; do not silently mix latency targets into availability after collection starts.
 
 At 99% continuous-time availability over 30 days, the illustrative time allowance is 432 minutes (7 hours 12 minutes). A request/event error budget is separately `eligible events × 1%`; do not translate failed probe counts into downtime without matching the measurement model. A 99% objective is a target only after the merchant approves it. It is not observed performance or a promise of uptime.
+
+Shopify's Help Center states 99.9% uptime over the past 90 days, with exclusions. That is the platform's own figure for the platform, not a measurement of this store ([Help Center](https://help.shopify.com/en/manual/intro-to-shopify/overview), read 2026-12-22). Live platform status: [shopifystatus.com](https://www.shopifystatus.com/).
 
 ## Probe and error-budget report
 
@@ -35,15 +37,15 @@ node scripts/availability/report.cjs           # 30-day figures from recorded re
 
 Observed once on 2026-12-22 from the maintainer's computer: the password gate loads in about one second; browsing and cart reads are **not available to an anonymous visitor**, because the development store is locked. That is the correct result. Adding, changing and removing cart items is checked only by the browser suite.
 
-Alerts: `.github/workflows/availability.yml` runs `probe.cjs --watch` every 30 minutes on GitHub at no charge, and checks again a minute later before it fails. A failed run is the alert: GitHub emails the repository owner, who last edited the schedule, if their Actions notifications are on. It starts only when the file is on `main`. It checks that the locked store answers, not that shopping works; when the store opens, add `browsing` and `cart_read` to `watch` in the configuration.
+Alerts: `.github/workflows/availability.yml` runs `probe.cjs --watch` every 30 minutes on GitHub at no charge, and checks again a minute later before it fails. A failed run is the alert: GitHub emails the repository owner, who last edited the schedule, if their Actions notifications are on. The schedule runs only from `main`. It checks that the locked store answers, not that shopping works; when the store opens, add `browsing` and `cart_read` to `watch` in the configuration.
 
 Alert test, 2026-12-22: the check was made to fail on purpose on the pull request. It failed twice, a minute apart, at 13:13:16 UTC, and GitHub's email was in the owner's inbox at 13:13:36. Triage from that email: open the run, read the printed `category` (here `password_gate` where `store_content` was expected), compare it with the accepted category in `scripts/availability/config.json` and with the Shopify status page, then act on the runbook below. The cause was the changed setting, so the setting was restored and the next check passed.
 
-Not done: the schedule has not started and there is no 30-day measurement, because the hosted check keeps no results. GitHub can start scheduled runs late and stops them after 60 days without repository activity.
+Not done: there is no 30-day measurement, because the hosted check keeps no results. GitHub can start scheduled runs late and stops them after 60 days without repository activity.
 
 ## Monitoring design and alert policy
 
-No continuous, independent monitoring service is active under this project. The private domain audit is on-demand and can be interrupted with its host. Before enabling a monitor, verify its current free entitlement, request limits, region, retention, privacy behavior and any cost; do not add a paid service or schedule mutation probes by assumption. Shopify's own performance dashboard and status information can provide platform context, but do not replace a real shopper-path SLI. Use browser synthetic lab checks for known routes and optional privacy-approved field performance only after consent and data processing are reviewed. Shopify recommends combining appropriate field/lab performance evidence; theme performance metrics include TTFB, LCP, CLS and INP. [Shopify performance guidance](https://shopify.dev/docs/storefronts/themes/best-practices/performance/index).
+Apart from the scheduled check above, no monitoring service is active. The private domain audit is on-demand and can be interrupted with its host. Before enabling a monitor, verify its current free entitlement, request limits, region, retention, privacy behavior and any cost; do not add a paid service or schedule mutation probes by assumption. Shopify's own performance dashboard and status information can provide platform context, but do not replace a real shopper-path SLI. Use browser synthetic lab checks for known routes and optional privacy-approved field performance only after consent and data processing are reviewed. Shopify recommends combining appropriate field/lab performance evidence; theme performance metrics include TTFB, LCP, CLS and INP. [Shopify performance guidance](https://shopify.dev/docs/storefronts/themes/best-practices/performance/index).
 
 Record only timestamp, region, tested theme role/revision, market, path indicator, duration, result and a coarse failure category. Exclude passwords, cookies, cart tokens, customer fields, full checkout/session URLs and raw provider bodies. Monitoring configuration (probe frequency, timeout, alert thresholds and minimum observation counts) must have one centrally maintained owner when implemented; do not scatter values through probe code.
 
@@ -98,7 +100,7 @@ Use this release sequence:
 5. Have a reviewer who did not author the candidate inspect the exact diff and acceptance evidence.
 6. Confirm destination store, role and permissions; upload only the selected candidate files to an unpublished/development theme.
 7. Pull and compare downloaded hashes; run the real browser regression against that exact target.
-8. Treat production publication as a separate release decision with merchant authorization, communications, rollback identity and owner. This task's scope does not authorize publication.
+8. Treat production publication as a separate release decision with merchant authorization, communications, rollback identity and owner. Approval for one release is not approval for the next.
 
 ### Release and rollback commands
 
@@ -111,7 +113,7 @@ shopify theme list --store <store> --json
 shopify theme pull --store <store> --theme <theme id> --path <snapshot folder>
 node scripts/release/manifest.cjs create <snapshot folder> <before.json>
 # 3. Is the target still what was last released? Exit code 1 means someone changed it: stop and reconcile.
-node scripts/release/manifest.cjs check <snapshot folder> docs/releases/2026-10-08.json
+node scripts/release/manifest.cjs check <snapshot folder> docs/releases/2026-12-22.json
 # 4. After tests and review, freeze exactly what was reviewed.
 node scripts/release/manifest.cjs create . <reviewed.json>
 ```
@@ -136,7 +138,7 @@ Publishing is a separate owner decision and changes what every visitor sees. Aft
 shopify theme publish --store <store> --theme <reviewed theme id>
 ```
 
-**Rollback.** The published release is commit `3d61bf8`, recorded in `docs/releases/2026-10-08.json`.
+**Rollback.** The published release is commit `8f3562e` (tag `release-2026-12-22`), recorded in `docs/releases/2026-12-22.json`. The release before it is `3d61bf8` (tag `release-2026-10-08`), recorded in `docs/releases/2026-10-08.json`; its theme is still in the store, unpublished.
 
 1. Fastest, when the previous theme is still in the store and matches its record: publish that theme with the command above.
 2. Otherwise rebuild it: `git -c core.autocrlf=false archive <release commit> assets blocks config layout locales sections snippets templates`, extract into an empty folder (without that setting, Git for Windows changes line endings in older releases and the check fails), `check` it against its record, and upload it to an unpublished theme. `--nodelete` keeps files the bad release added, so they appear under `added`; remove only those named files, or upload to a new theme with `--unpublished` instead. Publish after `check` reports `"identical": true` and the shop works in a browser.
@@ -147,7 +149,7 @@ A manifest is never overwritten.
 
 | Check | Result |
 |---|---|
-| Published theme against the October release record | Verified: 154 of 154 files identical, no drift |
+| Published theme against its release record | Verified before publishing (October release, 154 of 154) and after it (December release, 158 of 158) |
 | Rebuild the published theme from its Git commit | Verified: 154 of 154 files identical |
 | Local restore: a copy was damaged (one file changed, one missing, one added), detected, restored and proven | Verified: 6 seconds of machine time on a developer computer |
 | Restore on an unpublished Shopify theme, timed against the 30-minute target | Verified 2026-12-22 on the staging theme: the October release was uploaded, downloaded again and proven identical (154 of 154 files) in 21 seconds of machine time, and again in 20 seconds. After the second restore a real browser added a product to the cart, opened the drawer and loaded five pages. The newer version was then put back the same way (158 of 158). Not included: noticing the fault and deciding |

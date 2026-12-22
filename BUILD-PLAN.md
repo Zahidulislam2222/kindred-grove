@@ -6,7 +6,7 @@
 
 The project was audited against the maintainer's engineering baseline (26 numbered rules covering research, evidence, cost, credentials, deployment parity, security tooling, readiness gates, memory, architecture, AI assistance and project context documents). **Verdict: the project does not fully conform.** Engineering evidence for Phases 1–2 is sound; the gaps are a missing governance/context baseline, missing owner-action planning and one missing product capability (a storefront AI assistant). This revision adds the two work packages above, per-phase baseline additions, a release classification and an owner-action inventory. The audit revision itself changed documentation only. Phase 3 Part A, done the same day, then added local tooling (a pre-commit configuration, a Semgrep gate script, its settings file and a regression test) and private records; no theme code, deployment, spend or client document changed.
 
-**Release classification:** `demo` (review release on a Shopify dev store). Not a pilot and not production. Shopify dev stores are always password protected, cannot process real transactions, cannot be converted to production stores and cannot be transferred to a client ([Shopify dev stores](https://shopify.dev/docs/apps/build/stores/development-stores), rechecked 2026-12-11). Every later phase is planned against that boundary.
+**Release classification:** review release on a Shopify development store. Commercial production is a separate, later step. Shopify dev stores are always password protected, cannot process real transactions, cannot be converted to production stores and cannot be transferred to a client ([Shopify dev stores](https://shopify.dev/docs/apps/build/stores/development-stores), rechecked 2026-12-11). Every later phase is planned against that boundary.
 
 **State observed at the start of the 2026-12-11 audit:** working tree clean on the feature branch (it now holds the uncommitted Phase 3 Part A changes); pull request #8 still open with review required at the October head; no issues exist in the repository tracker. **Not rechecked on this date:** live theme parity, browser suite, Theme Check and scanners (last evidence 2026-10-08), so those results are dated evidence rather than current proof.
 
@@ -25,7 +25,7 @@ Every requirement below and in later phase records starts with one of: **Verifie
 | 5 | Money warning and stop | Verified | Two approved uses on 2026-12-22: assistant evaluations, about 0.90 USD in total, and the assistant's running cost for testing, at most 1 USD a day from prepaid credit with automatic top-up off ([ADR-011](docs/adr/011-custom-read-only-storefront-assistant.md)). Hosting is on the free plan | Asked again before visitors can use the assistant |
 | 6 | Client document and PDF lock | Verified | Updated only on explicit request; untouched by this revision | Phase 10 |
 | 8 | Private credential recovery record | Failed → mostly corrected (Phase 3 Part A); owner actions open (private record) | Record exists and is ignored, but has no hosting, database, mail or SSH entries (each needs a value or an explicit not-applicable line) and no stated rotation/revocation procedure; the private local environment file holds legacy names with no template or typed coverage, and retained legacy entries lack a recorded inactive-status check | Phase 3 |
-| 9 | Local-first deployment parity | Verified 2026-12-22 | Live theme equals the October release, 154 of 154 files. The current source is on the unpublished staging theme, 158 of 158 files, and is ahead of the live theme | Before any next remote write |
+| 9 | Local-first deployment parity | Verified 2026-12-22 | Published on 2026-12-22 with the owner's approval; live equals the reviewed release, 158 of 158 files. The October release is kept in the store for rollback | Before any next remote write |
 | 11 | Private master dossier | Failed → Verified (Phase 3 Part A) | Present, ignored, ordered, 20 incidents; but the snapshot is a dated log rather than a 30-second summary, and the problem/architecture sections do not hold current requirements and architecture | Phase 3 |
 | 12 | One configuration boundary | Verified with limit | Assistant models, prices, limits and prompt have one owner each; license, availability and capacity settings are data files. Legacy environment names (row 8) stay outside | Re-audited 2026-12-22 |
 | 13 | Personal test tooling | Deferred → Verified (Phase 3 Part A) | Personal diagnostic scripts are preserved but live inside the private memory area instead of a dedicated ignored test folder; low risk, no content lost | Phase 3 (move with replacement first) |
@@ -56,10 +56,10 @@ Only the owner can do these. They are collected here so no phase stops midway fo
 
 | # | Owner action or decision | Needed by | Verification before start | If not done |
 |---:|---|---|---|---|
-| 1 | Decide whether a real merchant exists or this stays a portfolio review release | 3, 4 | **Decided 2026-12-11:** no separate real business exists; the brand is fictional and the store stays a review release. Decision recorded in the private dossier and in the [register](docs/COMPLIANCE-RESEARCH.md#owner-decisions-for-this-release--2026-12-11) | Phase 3 closes as research and recorded decisions; requirements that need real merchant facts stay Deferred launch gates |
+| 1 | Decide whether a merchant operates the store or it stays a review release | 3, 4 | **Decided 2026-12-11:** no separate trading business operates the store, and it stays a review release. Decision recorded in the private dossier and in the [register](docs/COMPLIANCE-RESEARCH.md#owner-decisions-for-this-release--2026-12-11) | Phase 3 closes as research and recorded decisions; requirements that need real merchant facts stay Deferred launch gates |
 | 2 | Choose the assistant path: native Shopify Inbox agent, custom read-only assistant, or a recorded exception with reason | 4 | Decided 2026-12-11: native Inbox trial first (ADR-010), not kept after its result; then the custom read-only assistant (ADR-011). Running cost approved for testing on 2026-12-22, at most 1 USD a day | Phase 4 Part A is reported blocked; ref 24 stays Failed |
 | 3 | Confirm Shopify admin sign-in and a valid theme access credential | 3, 4, 7 | **Admin sign-in confirmed 2026-12-11** (read-only settings pages read after the owner verified with a passkey). Theme credential: read-only theme list against the intended store before any remote step | No remote verification; local-only work continues |
-| 4 | Pull request #8: provide a reviewer other than the author, or decide the main-branch protection rule (GitHub does not let an author approve their own pull request) | 8, 10 | Native review state read. **Still open 2026-12-22:** all hosted checks pass, one approval from another person is required | Source stays on the feature branch |
+| 4 | Pull request #8: provide a reviewer other than the author, or decide the main-branch protection rule (GitHub does not let an author approve their own pull request) | 8, 10 | Native review state read. **Decided 2026-12-22:** the owner merged with the administrator right after an independent AI review; the rule itself is unchanged | Source stays on the feature branch |
 | 5 | Confirm repository admin access for required status checks | 8 | Native branch-rule read | Enforcement stays documented, not active |
 | 6 | Name the alert recipient and choose a monitor only after its free entitlement is verified | 6 | **Done 2026-12-22:** the owner receives GitHub's failure email; a planned failure reached the inbox in 20 seconds. GitHub Actions is free for public repositories | Availability stays unmeasured |
 | 7 | Confirm Cloudflare sign-in (existing free zone) — only if the custom assistant path is chosen | 4 | **Done 2026-12-22:** signed in to the owner's own account, free plan | Custom path blocked; native path unaffected |
@@ -98,11 +98,11 @@ Phases are complete delivery milestones. Closely coupled configuration, security
 | 5 | Capacity model and scaling design | **Closed 2026-12-22 with recorded limits.** Model, harness and assistant rows tested and documented in [SCALABILITY.md](docs/SCALABILITY.md). Every figure is a projection or a local measurement, not Shopify capacity. The assistant closes for the day after roughly 120 to 180 questions |
 | 6 | Availability measurement and error-budget tools | **Closed 2026-12-22 with recorded limits.** A planned failure reached the owner's inbox in 20 seconds, with a triage walk-through ([OPERATIONS.md](docs/OPERATIONS.md)). Limits: the 30-minute schedule starts only on `main` and keeps no results, so there is no availability figure or coverage; it checks only that the password page answers, not browsing, cart or checkout; nobody is on call; 99% is a proposal; assistant indicators are reported on demand, not collected |
 | 7 | Rehearsed release recovery and power-loss continuity | **Closed 2026-12-22 with recorded limits.** On the unpublished staging theme the October release was restored twice, in 21 and 20 seconds of machine time, and proven by file hashes; after the second, product, cart and five pages worked in a real browser. The newer version was then put back and proven. Limit: noticing a fault and deciding are not in the time |
-| 8 | Reproducible CI and reviewed-artifact delivery | **Closed 2026-12-22 with recorded limits.** All hosted checks pass on pull request #8. Limits: `main` asks for one approval but has no required checks and does not bind the administrator, so enforcement is not claimed; no second person has reviewed the pull request; release workflows stay fail-closed, and the hash check is run by hand |
+| 8 | Reproducible CI and reviewed-artifact delivery | **Closed 2026-12-22 with recorded limits.** All hosted checks pass on pull request #8. Limits: `main` asks for one approval but has no required checks and does not bind the administrator, so enforcement is not claimed; no second person has reviewed it, and the owner merged it with the administrator right; release workflows stay fail-closed, and the hash check is run by hand |
 | 9 | Independent integrated release audit | **Closed 2026-12-22 with recorded limits.** An independent AI reviewer found faults in several rounds; the serious ones were fixed and reviewed again, and no blocker or major defect remains. All 27 evaluation answers were scored again with the same result. On a fresh Windows clone of the reviewed commit: 112 browser, 49 service and 152 offline tests, lint, service types, licenses and secret scan pass; Theme Check has 0 errors and 2 known warnings. Limits: the staging checks were done by hand by the builder, in one desktop Chrome, and refused adds were simulated; the scripted store suites were not run on staging. Not tested on the real store: a phone, other browsers, a screen reader, other markets or languages, form submission and checkout. Most manual accessibility checks are open. The assistant panel has never been on in a real theme, and its reply filter has documented gaps. A gift note can still be lost when the shopper leaves while it is saving, or when the theme editor reloads the drawer |
-| 10 | Reviewable release and maintained handoff | **Closed 2026-12-22 with recorded limits.** The release is on the unpublished staging theme, proven by file hashes, and in pull request #8 with all checks passing; documents, rollback and handover are current. It is a release to review, **not live and not ready for real commerce.** Waiting for the owner: publishing it; an approval of the pull request by someone else; the privacy and AI-notice decisions before the assistant is shown; and the client document, which needs an explicit request (action 9). The assistant's test service stays on at an unpublished address and can use up to 1 USD a day of prepaid credit |
+| 10 | Reviewable release and maintained handoff | **Closed 2026-12-22 with recorded limits.** The release was published the same day with the owner's approval and proven by file hashes ([release guide](docs/RELEASE.md)); documents, rollback and handover are current. **It is not ready for real commerce**, which needs a production store and merchant facts. Waiting: the privacy and AI-notice decisions before the assistant is shown, and a second human reviewer. The assistant's test service stays on at an unpublished address and can use up to 1 USD a day of prepaid credit |
 
-**Closed: all ten phases.** On 2026-12-22 the owner asked for all ten phases to be finished. "Closed with recorded limits" means that the phase's own work is done and checked, and that what it does not prove is written beside it. It does not mean that the current source is live, that the assistant is open to visitors, or that the store is ready for real commerce. Statuses for Phases 1 and 2 are the October records.
+**Closed: all ten phases.** On 2026-12-22 the owner asked for all ten phases to be finished. "Closed with recorded limits" means that the phase's own work is done and checked, and that what it does not prove is written beside it. It does not mean that the assistant is open to visitors or that the store is ready for real commerce. The release was published on 2026-12-22. Statuses for Phases 1 and 2 are the October records.
 
 ## Rules shared by every phase
 
@@ -120,15 +120,15 @@ Phases are complete delivery milestones. Closely coupled configuration, security
 
 ## Phase 1 — Connected subdomain and service boundary
 
-**Outcome:** the approved subdomain reaches the intended Shopify store over valid TLS without disturbing the portfolio domain.
+**Outcome:** the approved subdomain reaches the intended Shopify store over valid TLS without disturbing the maintainer's main domain.
 
-**Parallel tasks / owners:** Luna prepares inventory and isolated route checks; root verifies native DNS/Shopify state, performs the authorized connection and reviews evidence.
+**Parallel tasks / owners:** One assistant prepares inventory and isolated route checks; root verifies native DNS/Shopify state, performs the authorized connection and reviews evidence.
 
 **Deliverables:** before/after DNS inventory, DNS-only CNAME to `shops.myshopify.com`, Shopify Connected/Primary/TLS state, actual live/development theme roles, isolated product/cart/checkout-navigation checks and rollback instructions. Follow [Shopify's subdomain instructions](https://help.shopify.com/en/manual/domains/add-a-domain/connecting-domains/connect-subdomain).
 
-**Acceptance:** existing DNS rows preserved; portfolio root still available; intended store/domain/TLS verified; real product content and fresh-cart add/read/clear work; checkout navigation is genuine and submits no customer/payment data or order. A password-page HTTP 200 is not shopping-flow evidence.
+**Acceptance:** existing DNS rows preserved; main domain still available; intended store/domain/TLS verified; real product content and fresh-cart add/read/clear work; checkout navigation is genuine and submits no customer/payment data or order. A password-page HTTP 200 is not shopping-flow evidence.
 
-**Evidence:** existing Free Cloudflare zone received one DNS-only CNAME; all eight previous records matched. Native Shopify admin confirmed Connected, Primary and TLS provisioned. Portfolio root returned 200. An isolated US session verified product content/API, empty cart → one item → checkout navigation HTTP 200 → cleared cart. No purchase, theme publication or paid resource occurred. Wrangler OAuth was checked first; it allowed zone inventory but DNS access returned 403. The signed-in dashboard completed the already-authorized DNS action without buying access.
+**Evidence:** existing Free Cloudflare zone received one DNS-only CNAME; all eight previous records matched. Native Shopify admin confirmed Connected, Primary and TLS provisioned. The main domain returned 200. An isolated US session verified product content/API, empty cart → one item → checkout navigation HTTP 200 → cleared cart. No purchase, theme publication or paid resource occurred. Wrangler OAuth was checked first; it allowed zone inventory but DNS access returned 403. The signed-in dashboard completed the already-authorized DNS action without buying access.
 
 **Root gate / status:** verified for the existing live theme. Redesign verification is separate. Rollback restores the previous Shopify primary domain and removes only this task's unchanged CNAME, preserving unrelated records. Dev-store password restrictions remain intact; see [Shopify dev-store capabilities](https://shopify.dev/docs/storefronts/themes/tools/development-stores).
 
@@ -138,7 +138,7 @@ Phases are complete delivery milestones. Closely coupled configuration, security
 
 **Parallel workstreams:**
 
-| Workstream | Luna implementation scope | Root integration/review |
+| Workstream | Implementation scope | Root integration/review |
 |---|---|---|
 | Configuration and tooling | Validated Node/browser settings, safe environment template, scanner coverage, trusted preview/password targets; retire unsafe unused writers | Configuration/secret audit and reproducible commands |
 | Privacy and data handling | Native consent adapter, purpose-gated storage, withdrawal cleanup, memory-only quiz, disabled optional telemetry | Native banner settings, real accept/reject/withdrawal and network/storage checks |
@@ -207,7 +207,7 @@ Phase 3 has two parts done in order inside the same phase. Part A creates the ru
 
 **Outcome:** a client-reviewable record linking actual development storefront controls and commercial launch prerequisites to applicable official sources.
 
-**Luna tasks:** maintain content/data inventories, trace requirement IDs to tested controls, prepare merchant-fact and rights/retention/incident checklists. Root researches applicability and reviews every public claim.
+**Tasks:** maintain content/data inventories, trace requirement IDs to tested controls, prepare merchant-fact and rights/retention/incident checklists. Root researches applicability and reviews every public claim.
 
 **Deliverables:** [COMPLIANCE-RESEARCH.md](docs/COMPLIANCE-RESEARCH.md), actual privacy/vendor/data map, media provenance, SKU/market information requirements, pricing/discount and returns/withdrawal requirements, accessibility evidence, tax/import/food-label triggers, rights-request and breach-response procedures. Research covers GDPR/ePrivacy, applicable US state privacy/GPC/health-data rules, COPPA/CAN-SPAM, consumer contracts/reviews/advertising, food information, accessibility and media/IP/AI-transparency triggers.
 
@@ -225,7 +225,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** shoppers get a useful, project-specific assistant for this pantry storefront, or the owner's explicit exception is recorded with its reason. A chat bubble alone does not meet the requirement.
 
-**Status:** path 2 built, tested and evaluated with the real model from this computer and deployed for testing (2026-12-22), with the panel off. The owner first chose path 1 for a trial, which did not pass, and then chose path 2 ([ADR-011](docs/adr/011-custom-read-only-storefront-assistant.md)); the evaluation was approved and run on 2026-12-22; the service was then deployed for testing and the theme uploaded to the unpublished staging theme, both with the owner's approval; showing the panel to visitors waits for the conditions in that record. For the path 1 trial: the decision, the result and the findings are in [ADR-010](docs/adr/010-storefront-assistant-native-inbox-trial.md), the fixed thresholds in `tests/assistant/evaluation.json` and the run in `tests/assistant/trial-results-2026-12-11.json`. The agent is switched off and is not kept. Design is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#planned-storefront-assistant).
+**Status:** path 2 built, tested and evaluated with the real model from this computer and deployed for testing (2026-12-22), with the panel off. The owner first chose path 1 for a trial, which did not pass, and then chose path 2 ([ADR-011](docs/adr/011-custom-read-only-storefront-assistant.md)); the evaluation was approved and run on 2026-12-22; the service was then deployed for testing and the theme was uploaded to the staging theme and published the same day, each with the owner's approval; showing the panel to visitors waits for the conditions in that record. For the path 1 trial: the decision, the result and the findings are in [ADR-010](docs/adr/010-storefront-assistant-native-inbox-trial.md), the fixed thresholds in `tests/assistant/evaluation.json` and the run in `tests/assistant/trial-results-2026-12-11.json`. The agent is switched off and is not kept. Design is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#planned-storefront-assistant).
 
 **Workflows assessed:**
 
@@ -261,7 +261,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** reproducible desktop/mobile measurements and justified optimizations that preserve the experience.
 
-**Luna tasks:** collect local/free lab evidence, inspect image/video/CSS/script cost and implement reviewed optimizations. Root defines profiles/budgets and visually reviews tradeoffs.
+**Tasks:** collect local/free lab evidence, inspect image/video/CSS/script cost and implement reviewed optimizations. Root defines profiles/budgets and visually reviews tradeoffs.
 
 **Deliverables:** current Lighthouse/trace/waterfall evidence, cold/warm profiles, transferred bytes, poster/first-frame behavior and failure tests; revised [PERFORMANCE.md](docs/PERFORMANCE.md). Compare native hosted range playback against the current full-blob film approach before changing it. No paid media generation or unlicensed replacement.
 
@@ -273,7 +273,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** developers can reproduce workload projections and understand what must change or be verified at 10k, 100k and 1M concurrent visitors.
 
-**Luna tasks:** validated scenario model, loopback-only local simulator harness, failure/overflow tests and exact observed local results. Root owns platform boundaries, assumptions and graduation gates.
+**Tasks:** validated scenario model, loopback-only local simulator harness, failure/overflow tests and exact observed local results. Root owns platform boundaries, assumptions and graduation gates.
 
 **Deliverables:** [SCALABILITY.md](docs/SCALABILITY.md), `scripts/capacity/`, assumptions for page frequency/static requests/cache hits/cart writes/checkout starts/burst and media transfer, plus service ownership and future bottleneck decisions. Native Shopify/CDN/checkout remain distinct; no per-visitor Admin API or accidental public Worker fan-out.
 
@@ -287,7 +287,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** a usable definition and calculation of the proposed 99% availability objective.
 
-**Luna tasks:** bounded privacy-safe probe/report tooling and SLI/error-budget calculations; root reviews success semantics and free monitoring options.
+**Tasks:** bounded privacy-safe probe/report tooling and SLI/error-budget calculations; root reviews success semantics and free monitoring options.
 
 **Deliverables:** separate browsing/cart/checkout indicators, rolling 30-day window, coverage/missing-observation reporting, failure categories, owner/alert/runbook procedure and [OPERATIONS.md](docs/OPERATIONS.md). Use an independently available monitoring source only after its free entitlement and traffic limits are verified.
 
@@ -301,7 +301,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** another developer can safely resume after power loss or restore a known theme artifact after failure.
 
-**Luna tasks:** portable checkpoint/manifest validation and rehearsal tooling; root executes authorized preview-only recovery and records timing.
+**Tasks:** portable checkpoint/manifest validation and rehearsal tooling; root executes authorized preview-only recovery and records timing.
 
 **Deliverables:** current task index, before/after snapshots, reviewed artifact hashes, interrupted-stage detection, preview rollback/restore rehearsal and incident procedure. Proposed theme RTO ≤30 minutes and RPO of the last reviewed deployed revision; Shopify order/customer durability is a separate boundary.
 
@@ -315,7 +315,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** GitHub readers can see a reproducible free validation/release path with explicit trust boundaries.
 
-**Luna tasks:** pinned actions/toolchain, locked installs, scanner/config regressions, safe preview lifecycle and portable artifact/drift/parity gate. Root independently verifies official versions/checksums and actual native repository settings.
+**Tasks:** pinned actions/toolchain, locked installs, scanner/config regressions, safe preview lifecycle and portable artifact/drift/parity gate. Root independently verifies official versions/checksums and actual native repository settings.
 
 **Deliverables:** local/CI commands, meaningful required-check proposal, environment prerequisites, reviewed-file manifest and safe deployment/rollback mechanism. No secrets in arguments, URLs, reports or recordings. No paid review engine or mandatory Percy service.
 
@@ -329,7 +329,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** one stable candidate has a complete, honest evidence record across all delivered controls.
 
-**Luna tasks:** reproduce failures, resolve bounded findings, gather browser/scan/accessibility evidence; an independent reviewer checks the diff against criteria. Root controls the artifact and integrates fixes.
+**Tasks:** reproduce failures, resolve bounded findings, gather browser/scan/accessibility evidence; an independent reviewer checks the diff against criteria. Root controls the artifact and integrates fixes.
 
 **Deliverables:** full test/scan/Theme Check results, available type/lint/build gates, actual mobile/desktop/keyboard/privacy/cart/market checks, manual accessibility limitations, source/config/secret audit, documentation consistency and defect log.
 
@@ -343,7 +343,7 @@ Phase 4 has two parts done in order inside the same phase. Part A delivers the s
 
 **Outcome:** the user has a concrete reviewed result, accurate GitHub-facing docs and a reliable continuation record.
 
-**Luna tasks:** finish derived public docs and reproducible commands; root reviews release scope, evidence and remaining decisions.
+**Tasks:** finish derived public docs and reproducible commands; root reviews release scope, evidence and remaining decisions.
 
 **Deliverables:** README/setup, architecture/security/privacy/compliance/performance/capacity/operations docs, final phase statuses, before→after evidence, known limits, free-service boundaries and rollback instructions. Private dossier/credentials/checkpoint remain complete and ignored; locked Google Docs/PDF outputs remain untouched.
 

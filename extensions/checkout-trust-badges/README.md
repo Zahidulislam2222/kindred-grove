@@ -1,6 +1,6 @@
 # Legacy checkout-extension example
 
-Documentation updated: 2026-10-08.
+Documentation updated: 2026-12-22.
 
 **Status: unsupported historical implementation; not built, tested or deployed as part of the accepted storefront.** Do not treat this folder as a ready-to-install Shopify app. It is preserved to explain an earlier design direction and the work a future checkout integration would require.
 

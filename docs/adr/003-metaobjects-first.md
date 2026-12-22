@@ -45,9 +45,9 @@ Operationally:
 - **Merchant-editable without developer involvement.** A new Certification body gets a new Certification metaobject record, added to however many products need it. No theme deploy, no Liquid edit.
 - **Deep content.** A Farm metaobject can hold an image, a farmer reference, a region reference, an established year, a harvest season, and a multi-paragraph story. Metafields alone would give you flat strings with no nested references.
 - **Admin UX.** Merchants edit metaobjects from a dedicated admin screen with field labels, types, and validation — not by remembering metafield namespace keys.
-- **Reusable across surfaces.** The same Farm metaobject can be surfaced on the PDP farm-story block, a dedicated `/origins/<handle>` page later, a collection page hero, or a case study — without duplicating content.
+- **Reusable across surfaces.** The same Farm metaobject can be surfaced on the PDP farm-story block, a dedicated `/origins/<handle>` page later, or a collection page hero — without duplicating content.
 - **Storefront API friendly.** When Kindred Grove moves to Hydrogen (Phase 2 in `docs/ROADMAP.md`), metaobjects come through GraphQL cleanly as typed nodes. Metafield-only data is strings we'd have to re-type.
-- **Portfolio signal.** 2026 agency work expects metaobjects. Shipping a PDP that reads from `Farm` and `Certification` metaobjects — not flat strings — is the signal Anderson Collaborative screens for.
+- **Structured content.** Metaobjects keep facts in one place. Shipping a PDP that reads from `Farm` and `Certification` metaobjects keeps those facts editable and reusable, unlike flat strings.
 
 ### Negative / accepted tradeoffs
 

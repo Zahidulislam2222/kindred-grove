@@ -7,7 +7,7 @@
 
 ---
 
-## Rationale (for case study)
+## Rationale
 
 Conventional workflow: **brand brief → designer in Figma → design handoff → dev reinterprets**.
 Our workflow: **brand brief → Claude Code reads it → tokens + typography + semantic scale emitted directly to `assets/theme.css` + `config/settings_schema.json`**.

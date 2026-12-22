@@ -1,6 +1,6 @@
 # Capacity architecture and validation
 
-Status: capacity design and local workload simulator are prepared; Shopify production capacity has not been measured or confirmed. Documentation reviewed 2026-10-08; dated measurements retain their original observation dates.
+Status: capacity design and local workload simulator are prepared; Shopify production capacity has not been measured or confirmed. Documentation reviewed 2026-12-22; dated measurements keep their dates.
 
 Kindred Grove currently uses a Shopify Liquid theme. Shopify operates the storefront rendering platform, CDN, catalog, cart and hosted checkout. The theme controls rendered markup, browser-side requests, asset use and the client experience; it cannot resize or tune Shopify's internal serving tiers. Shopify documents distinct limits by API, and says it can temporarily reduce limits to protect platform stability. Storefront API buyer-traffic guidance is not a capacity statement for Liquid page rendering, native Ajax endpoints, a particular merchant plan, or checkout as a whole. Obtain written platform guidance for the exact store, event and proposed workload before promising a peak. [Shopify API limits](https://shopify.dev/docs/api/usage/limits), [Storefront API limits](https://shopify.dev/docs/api/storefront/latest).
 
@@ -62,7 +62,7 @@ Shopify's CDN carries the transfer, so these figures are a reason to keep pages 
 | Checkout | Checkout starts/minute, checkout creation throttling, payments/shipping/tax dependencies, regional event configuration | Shopify and configured providers own this path. Shopify documents a separate Storefront API checkout-creation throttle; it is not a general checkout capacity promise. Confirm the exact commerce and payment setup with Shopify before a peak. Never test by placing orders. |
 | Optional external service | Queue age, concurrency, database connections, idempotency, outbound quotas, privacy retention, regional availability | Introduce only after measured platform/theme limits or a product requirement demonstrate need. An async service must not become an unreviewed checkout dependency. |
 
-Shopify's Storefront API documentation says buyer traffic is treated differently from automated traffic, describes a checkout-level throttle and requires correct buyer IP information for server-side buyer requests. Those statements apply to that API and its documented semantics only. Do not bypass bot controls or fake buyer identity to produce load. [Storefront API rate limits](https://shopify.dev/docs/api/storefront/latest).
+Shopify's Storefront API documentation says buyer traffic is treated differently from automated traffic, describes a checkout-level throttle and requires correct buyer IP information for server-side buyer requests. Those statements apply to that API and its documented semantics only. Do not bypass bot controls or imitate buyers to produce load. [Storefront API rate limits](https://shopify.dev/docs/api/storefront/latest).
 
 ## Graduation gates by audience target
 

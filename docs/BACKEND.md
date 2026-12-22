@@ -1,6 +1,11 @@
 # Backend ownership and service contracts
 
-Reviewed: 2026-10-08. Kindred Grove uses Shopify's managed backend with Liquid server rendering. This repository ships the frontend, server-rendered theme definitions, maintained content and supporting engineering tools. It does not operate a separate commerce database or an active custom commerce API.
+Reviewed: 2026-12-22. Kindred Grove uses Shopify's managed backend for commerce, and one small service of its own:
+
+- **Commerce: Shopify.** It renders the Liquid pages and owns the catalog, stock, cart, forms, checkout and accounts.
+- **Assistant: one small service of this project.** A read-only Cloudflare Worker answers shopper questions. It is deployed and tested; its panel is off in the store, and shopping does not depend on it.
+
+There is no commerce database and no custom service in the buying path.
 
 ## Request and data ownership
 
@@ -16,6 +21,10 @@ flowchart LR
     D --> L
     R[Reviewed source] --> G[Drift, artifact and parity verification]
     G --> L
+    V -. question, when the panel is on .-> W[Assistant Worker]
+    W --> B[(Daily counters)]
+    W --> K[Shopify read-only catalog]
+    W --> X[Claude model]
 ```
 
 | Capability | Active owner / contract | Project responsibility | Current evidence or next gate |
@@ -29,6 +38,23 @@ flowchart LR
 | Checkout and payments | Shopify plus merchant-selected providers | Navigate through native controls, avoid card-data collection in theme code | Current dev store cannot process real transactions; commercial setup is a future gate |
 | Privacy preferences | Native Shopify Customer Privacy API/banner | Deny optional theme purposes until explicit consent and platform permission; cleanup owned state | Accept/partial/withdraw/reload and GPC/DNT behavior tested |
 | Content maintenance | Native settings/locales, Pages, product/metafield data | Maintain product data outside control-flow code; review truthfulness and localization | Editorial content definitions are versioned; native resources are separate from theme files |
+
+## Assistant service contract
+
+| Topic | Contract |
+|---|---|
+| Purpose | Answer questions about products and store pages. No cart, order, account or admin access |
+| Callers | Only the store's own web address is accepted. A script can imitate that address, so the limits below are the real protection |
+| Input | Fixed shape and size; anything else is refused before the model is called |
+| Limits | 12 questions in 10 minutes and 25 a day per visitor, 500 a day in total; 0.40 USD a day per visitor and 1 USD a day in total. When a limit is reached, the shopper is told and offered the Contact page |
+| Cost control | The highest possible cost is held before each question and replaced by the real cost afterwards |
+| Tools | Shopify's read-only catalog, at most two lookups per question |
+| Output | Sentences are checked before they are shown: contact details, web addresses, unknown links and prices not returned by the catalog are removed |
+| Stored data | Daily counters and a scrambled visitor address, no message text. Details in [privacy](PRIVACY.md) |
+| Failure | The panel shows an error and the store keeps working |
+| Off switch | A theme setting hides the panel; a service setting stops all model calls |
+
+Setup, tests, release and recovery: [service guide](../services/assistant/README.md). Reasons and results: [ADR 011](adr/011-custom-read-only-storefront-assistant.md).
 
 Follow the [Ajax API](https://shopify.dev/docs/api/ajax) contract and Shopify locale-aware URLs. Admin API credentials never belong in a visitor request or public asset. Catalog reads do not authorize writes, checkout actions or access to another shopper's data.
 
@@ -47,7 +73,7 @@ Cache only content permitted by its owner. Shared caches must not combine carts,
 
 ## Preserved inactive source
 
-The wholesale Worker returns HTTP410 and performs no Admin API side effects. The catalog validation tool is offline-only and refuses remote application. The checkout extension is isolated unsupported reference source with a documented React/API compatibility gap; it has no delivered runtime role. These are preserved project history, not active services. See [ADR009](adr/009-retire-wholesale-admin-proxy.md) and the [extension README](../extensions/checkout-trust-badges/README.md).
+The wholesale Worker returns HTTP410 and performs no Admin API side effects. The catalog validation tool is offline-only and refuses remote application. The checkout extension is isolated unsupported reference source with a documented React/API compatibility gap; it has no delivered runtime role. These are kept as project history, not active services. See [ADR009](adr/009-retire-wholesale-admin-proxy.md) and the [extension README](../extensions/checkout-trust-badges/README.md).
 
 ## Future integration admission criteria
 

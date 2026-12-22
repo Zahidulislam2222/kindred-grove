@@ -4,7 +4,7 @@ This repository contains the published Kindred Grove Shopify theme, native conte
 
 ## Setup
 
-Until [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) is merged, current work is on the branch `feat/grove-journey-preview`; `main` is older and lacks most of the tests described here. Never push to `main` directly: its old workflow can write to the live theme.
+Work on a branch from `main` and open a pull request. Do not push to `main` directly.
 
 Install Git, [Node.js](https://nodejs.org/en/download) and the tools below, in the versions listed in `scripts/config/toolchain.json`. [Gitleaks](https://github.com/gitleaks/gitleaks/releases) is a downloaded program; one offline test fails without it:
 
@@ -21,7 +21,6 @@ The commit hook also runs Semgrep. On Windows it runs inside the WSL distributio
 Then install the locked test packages:
 
 ```sh
-git switch feat/grove-journey-preview
 npm ci --no-audit --no-fund
 npx playwright install chromium   # the assistant tests can use CHROMIUM_PATH instead
 cp .env.example .env
@@ -72,10 +71,10 @@ JavaScript lint exists; there is no CSS lint, no type check of theme files and n
 
 ## Release and hosted CI status
 
-Current native protection check, 2026-10-08: main requires one approving review and linear history; no named status contexts are required. The current public refresh preserves these rules. Source publication uses the reviewed feature branch and existing PR; it does not bypass approval or deploy the theme. Documentation regressions now verify links/heading anchors, current access/backend descriptions and maintained project language. Include these checks in the full offline security suite.
+`main` requires one approving review, linear history and resolved conversations; no checks are required. The one exception to the review rule is recorded in the [release guide](docs/RELEASE.md). Documentation regressions now verify links/heading anchors, current access/backend descriptions and maintained project language. Include these checks in the full offline security suite.
 
-Local release workflow files currently fail closed before writes; releases follow the reviewed manual procedure in [OPERATIONS.md](docs/OPERATIONS.md#release-and-rollback-commands). The old default-branch production workflow still permits automatic live writes until the replacement is reviewed and merged; do not run it. The latest repository inspection found no required `main` status contexts and an inactive Gitleaks workflow; the checked-in branch-protection file is a reference, not evidence of enforcement.
+Local release workflow files currently fail closed before writes; releases follow the reviewed manual procedure in [OPERATIONS.md](docs/OPERATIONS.md#release-and-rollback-commands). No workflow publishes the theme when `main` changes. The latest repository inspection found no required `main` status contexts and an inactive Gitleaks workflow; the checked-in branch-protection file is a reference, not evidence of enforcement.
 
-On 2026-09-24, [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8) at source commit `078aae7` passed hosted [Security and config regression](https://github.com/Zahidulislam2222/kindred-grove/actions/runs/35937547220) and [Liquid linting](https://github.com/Zahidulislam2222/kindred-grove/actions/runs/35937547177). Main still requires one approving review; no status contexts are configured as required. Gitleaks remains disabled by inactivity remotely, with source/history/staged scans performed locally. No hosted browser or deployment run was invoked.
+On every pull request to `main` GitHub runs three checks: security and configuration, Liquid linting, and the storefront assistant with its browser tests. The store check runs only when the availability files change. All must pass before a merge. `main` asks for one approving review; the checks are not yet set as required, so look at them yourself. See [the release guide](docs/RELEASE.md).
 
 Follow [TESTING.md](docs/TESTING.md) and [OPERATIONS.md](docs/OPERATIONS.md). Remote protection, reviewer requirements and workflow execution must be verified before claiming they are active. Optional Percy/Lighthouse integrations remain outside the required offline gate and must not be enabled without checking entitlement and cost.
