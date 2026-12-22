@@ -153,3 +153,18 @@ On 2026-09-24, [PR #8](https://github.com/Zahidulislam2222/kindred-grove/pull/8)
 - Real flows: cart 0→1→2→0, native consent choices/withdrawal/reload, explicit GPC/DNT emulation, header/video/copy, keyboard/focus, reduced motion, no-JS navigation at 320/390 px, product reflow at 320/370/371/390/1440 px, and five-question Quiz/result collection/reload without answer persistence.
 
 Skips remain explicit: single-variant catalog, canonical Quiz and Wholesale pages returning 404, no article and Shopify-hosted account redirect. Alternate-template checks do not create merchant resources; Quiz used a feature override after native Accept. No screen-reader, complete browser zoom, legal compliance, platform capacity or continuous uptime claim follows from these results. The two hosted source checks above are verified separately; browser evidence remains the development run. The subsequent source/documentation handoff does not implement later engineering milestones.
+
+## Checks on the staging theme, 2026-12-22
+
+Done by hand in the owner's signed-in desktop Chrome, on the unpublished theme, because the scripted store suites would type the visitor password:
+
+| Flow | Result |
+|---|---|
+| Cart | Add, increase, gift note, cart page with checkout button, clear; refused adds were simulated in the page and explained |
+| Gift note | Two texts typed while a change was being refused: only the newer one was sent, and Shopify kept it |
+| Search and sorting | "olive" finds the oil; price sorting reloads the list |
+| Quiz | Five questions to a result; no answer stored |
+| Privacy | All optional purposes off before a choice and after "Decline all"; no storage key from this theme; the three hosts contacted belong to the store or Shopify |
+| Keyboard | See [manual checks](../tests/a11y/MANUAL-CHECKS.md) |
+
+Not covered: a phone or narrow window, other browsers, a screen reader, other markets and languages (Arabic is not switched on in the store), form submission and checkout.

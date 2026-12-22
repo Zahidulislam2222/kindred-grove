@@ -21,10 +21,10 @@ Future engineering objectives are 1M+ simultaneous visitors and 99% rolling avai
 | Accessibility | WCAG 2.2AA target, keyboard, reflow, motion alternatives and usable forms | Automated checks and selected manual behavior passed | Accessibility owner; complete assistive-technology and zoom review plus issue closure |
 | Performance | Representative browser traces, media loading decisions and measured field results | Responsive functionality verified; full field baseline open | Frontend owner; route/device/network baseline and before/after measurements |
 | Peak scale | Qualified10k→100k→1M+ workload and event operation | Configurable demand model; no platform peak measurement | Capacity owner and Shopify; approved ramp/soak/failure tests and store-specific guidance |
-| Reliability | 99% per-path objective, observation coverage, alerts and owned response | Operating design documented; continuous measurement not deployed | Service owner; monitoring/alert delivery, response hours and recorded rolling window |
-| Recovery | Restore exact theme artifact safely and resume interrupted changes | Snapshots/manifests available; timed restore rehearsal open | Release owner; measured restore, hash parity and browser smoke results |
+| Reliability | 99% per-path objective, observation coverage, alerts and owned response | Operating design documented, alert delivery proven; continuous measurement not deployed | Service owner; monitoring/alert delivery, response hours and recorded rolling window |
+| Recovery | Restore exact theme artifact safely and resume interrupted changes | Timed restore rehearsed on an unpublished theme, 21 seconds, with hash parity and a browser check | Release owner; measured restore, hash parity and browser smoke results |
 | Delivery | Reviewed branch, safe publication, current documentation and protected-main approval | Source delivered through existing PR; approving review required | Repository maintainer; exact head/checks, reviewer result and approved transition |
-| Cost control | Priced provider changes, authorized operating budget and spending alerts | No new service activated in this publication | Merchant; explicit amount, recurring/one-time classification and approval before spend |
+| Cost control | Priced provider changes, authorized operating budget and spending alerts | One metered service, the assistant, active for testing at no more than 1 USD a day | Merchant; explicit amount, recurring/one-time classification and approval before spend |
 
 ## Legal and policy work by market
 

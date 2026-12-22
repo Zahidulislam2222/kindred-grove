@@ -150,7 +150,7 @@ A manifest is never overwritten.
 | Published theme against the October release record | Verified: 154 of 154 files identical, no drift |
 | Rebuild the published theme from its Git commit | Verified: 154 of 154 files identical |
 | Local restore: a copy was damaged (one file changed, one missing, one added), detected, restored and proven | Verified: 6 seconds of machine time on a developer computer |
-| Restore on an unpublished Shopify theme, timed against the 30-minute target | Verified 2026-12-22 on the staging theme: the October release was uploaded, downloaded again and proven identical (154 of 154 files) in 21 seconds of machine time; the newer version was then put back the same way (158 of 158). Not included: noticing the fault, deciding, and browser checks after the restore |
+| Restore on an unpublished Shopify theme, timed against the 30-minute target | Verified 2026-12-22 on the staging theme: the October release was uploaded, downloaded again and proven identical (154 of 154 files) in 21 seconds of machine time, and again in 20 seconds. After the second restore a real browser added a product to the cart, opened the drawer and loaded five pages. The newer version was then put back the same way (158 of 158). Not included: noticing the fault and deciding |
 
 Rehearse restoration on an unpublished theme: select the previous reviewed manifest, restore its files/settings, compare downloaded hashes, and rerun theme/cart/privacy/navigation smoke checks. Time the exercise from recovery declaration to verified restored behavior; compare with the proposed ≤30-minute target and update it honestly. Do not test data restoration by deleting, resetting or mutating live catalog, customer or order records.
 
@@ -199,4 +199,4 @@ Retiring the storefront or the assistant needs the owner's approval for each ste
 | 5 | Subdomain | Remove the DNS record after the store stops using it, so the name cannot point at a service someone else controls |
 | 6 | Repository secrets and access | Revoke deployment tokens and collaborator access; archive the repository instead of deleting it |
 
-Charges known on 2026-12-22: none recurring from this repository. The assistant would add metered provider cost once deployed.
+Charges known on 2026-12-22: the assistant's test service is billed per answer, at most 1 USD a day from prepaid credit; its hosting is on a free plan. Nothing else recurs from this repository.

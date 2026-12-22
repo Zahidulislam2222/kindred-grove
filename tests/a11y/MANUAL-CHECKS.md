@@ -11,3 +11,7 @@ The Playwright axe suite scans selected routes for automated WCAG 2.2 A/AA rules
 - [ ] Touch-target and mobile screen-reader review on a real mobile browser/device.
 
 Do not submit customer information or complete checkout during these checks. Shopify-hosted consent/account/checkout surfaces require separate platform-level review.
+
+## Performed
+
+2026-12-22, unpublished staging theme, desktop Chrome on Windows, keyboard input: the skip link appears first and moves on to the content; header links show a visible focus ring; the cart opened from the header takes focus, keeps it through six Tab presses and returns it to the cart link on Escape; an FAQ answer opens with Enter. This covers part of the first item only. Menus, variant selection, quantity controls, the country selector and the privacy window were not completed by keyboard, and no other item on this page has been performed.
