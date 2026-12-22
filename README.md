@@ -84,7 +84,7 @@ Use `shopify theme dev` only after explicitly configuring the intended store/the
 |---|---|
 | Complete public documentation navigation | [Documentation index](docs/README.md) |
 | Source structure, service ownership and decisions | [Architecture](docs/ARCHITECTURE.md), [ADRs](docs/adr/001-theme-blocks-over-legacy-sections.md) |
-| Storefront assistant (built, switched off, not deployed) | [Decision](docs/adr/011-custom-read-only-storefront-assistant.md), [service guide](services/assistant/README.md) |
+| Storefront assistant (deployed for testing, hidden in the store) | [Decision](docs/adr/011-custom-read-only-storefront-assistant.md), [service guide](services/assistant/README.md) |
 | Backend contracts, failures and future integrations | [Backend](docs/BACKEND.md) |
 | Full delivery, legal and operating requirements | [Project requirements](docs/PROJECT-REQUIREMENTS.md) |
 | Developer onboarding and configuration | [Contributing](CONTRIBUTING.md), [Configuration](docs/CONFIGURATION.md) |
